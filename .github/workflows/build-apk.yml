@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'HUSSEIN_CODE_0.9.2_IMAGE_LANGUAGES_SOURCE.zip'
+      - 'HUSSEIN_CODE_0.9.2_ICON_FULL_ENGLISH.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -q HUSSEIN_CODE_0.9.2_IMAGE_LANGUAGES_SOURCE.zip
+          unzip -q HUSSEIN_CODE_0.9.2_ICON_FULL_ENGLISH.zip
           test -d hcl92/rev6work
 
       - name: Run engine regression tests
