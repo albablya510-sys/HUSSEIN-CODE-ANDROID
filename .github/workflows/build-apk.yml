@@ -23,6 +23,19 @@ jobs:
           python-version: '3.11'
       - name: Extract Android project
         run: unzip -q hussein_code_android_0_1.zip
+      - name: Patch Kotlin TextView selectable property
+        working-directory: hussein_code_android_0_1
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/husseincode/mobile/MainActivity.kt")
+          s = p.read_text(encoding="utf-8")
+          old = "textIsSelectable = true"
+          new = "setTextIsSelectable(true)"
+          if old not in s:
+              raise SystemExit("Expected textIsSelectable assignment not found; refusing unsafe patch")
+          p.write_text(s.replace(old, new), encoding="utf-8")
+          PY
       - name: Run engine tests
         working-directory: hussein_code_android_0_1
         run: PYTHONPATH=app/src/main/python python -m unittest -q test_hussein.py test_vm.py
