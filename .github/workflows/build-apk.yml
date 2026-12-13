@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'HUSSEIN_CODE_0.9.0_SOURCE_REV7.zip'
+      - 'HUSSEIN_CODE_0.9.0_REV7_ANDROID_VERSION_FIXED.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
           python-version: '3.11'
       - name: Extract Android project
         run: |
-          unzip -q HUSSEIN_CODE_0.9.0_SOURCE_REV7.zip
+          unzip -q HUSSEIN_CODE_0.9.0_REV7_ANDROID_VERSION_FIXED.zip
           test -d rev6work
       - name: Run engine regression tests
         working-directory: rev6work
