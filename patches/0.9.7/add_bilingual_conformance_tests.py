@@ -2,6 +2,7 @@ from pathlib import Path
 
 ROOT = Path("hcl92/rev6work")
 TEST = ROOT / "test_bilingual_conformance.py"
+GRADLE = ROOT / "app/build.gradle"
 
 content = r'''import unittest
 
