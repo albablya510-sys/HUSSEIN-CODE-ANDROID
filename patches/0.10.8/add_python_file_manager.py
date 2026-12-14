@@ -27,7 +27,7 @@ if "private var currentPythonFile: java.io.File? = null" not in source:
     class_match = re.search(r"(?m)^class MainActivity[^\n]*\{", source)
     if class_match is None:
         raise SystemExit("Could not locate MainActivity class declaration")
-    source = source[:class_match.end()] + "\n    private var currentPythonFile: java.io.File? = null\n    private var pythonFileWatcherAttached = false" + source[class_match.end():]
+    source = source[:class_match.end()] + "\n    private var currentPythonFile: java.io.File? = null\n    private var pythonFileWatcherAttached = false\n    private var isLoadingPythonFile = false" + source[class_match.end():]
 
 marker = "    private fun looksLikeWebProject(source: String): Boolean {"
 method = r'''    private fun attachPythonFileAutoSave() {
@@ -36,6 +36,7 @@ method = r'''    private fun attachPythonFileAutoSave() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(editable: android.text.Editable?) {
+                if (isLoadingPythonFile) return
                 val file = currentPythonFile ?: return
                 try {
                     file.writeText(editable?.toString() ?: "", Charsets.UTF_8)
@@ -78,9 +79,22 @@ method = r'''    private fun attachPythonFileAutoSave() {
                 val selected = files[which]
                 try {
                     currentPythonFile = selected
-                    sourceEditor.setText(selected.readText(Charsets.UTF_8))
+                    val loadedContent = selected.readText(Charsets.UTF_8)
+                    isLoadingPythonFile = true
+                    sourceEditor.post {
+                        try {
+                            sourceEditor.setText(loadedContent)
+                            val editorContent = sourceEditor.text?.toString() ?: ""
+                            if (editorContent != loadedContent) {
+                                outputView.text = t("تعذر استرجاع محتوى الملف بالكامل", "Could not restore the full file content")
+                            } else {
+                                outputView.text = t("تم فتح الملف: " + selected.name + " — " + loadedContent.length + " حرف", "Opened " + selected.name + " — " + loadedContent.length + " characters")
+                            }
+                        } finally {
+                            isLoadingPythonFile = false
+                        }
+                    }
                     attachPythonFileAutoSave()
-                    outputView.text = t("تم فتح الملف: " + selected.name, "Opened file: " + selected.name)
                 } catch (e: Exception) {
                     android.widget.Toast.makeText(this, e.message ?: "Read error", android.widget.Toast.LENGTH_LONG).show()
                 }
