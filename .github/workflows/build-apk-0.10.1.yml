@@ -1,0 +1,73 @@
+name: Build HUSSEIN CODE 0.10.1 Editor Layout Fix APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'patches/0.10.1/**'
+      - '.github/workflows/build-apk-0.10.1.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Extract HUSSEIN CODE 0.10.0 source
+        run: |
+          set -euo pipefail
+          unzip -q HUSSEIN_CODE_0.10.0_MULTILANGUAGE_PHASE1_SOURCE.zip -d project
+          test -f project/app/src/main/java/com/husseincode/mobile/MainActivity.kt
+          python patches/0.10.1/apply_editor_layout_fix.py
+
+      - name: Run engine regression tests
+        working-directory: project
+        env:
+          PYTHONPATH: app/src/main/python
+        run: |
+          python -m py_compile app/src/main/python/hussein.py app/src/main/python/hussein_vm.py app/src/main/python/android_bridge.py app/src/main/python/python_runner.py app/src/main/python/type_analyzer.py
+          python -m unittest -v
+          python -m unittest test_differential -v
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: project
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify APK
+        run: |
+          test -s project/app/build/outputs/apk/debug/app-debug.apk
+          unzip -t project/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUSSEIN-CODE-0.10.1-EDITOR-LAYOUT-FIX-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
