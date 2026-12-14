@@ -1,4 +1,4 @@
-name: Build Hussein Code 0.9.6 Android APK
+name: Build Hussein Code 0.9.7 Bilingual Conformance APK
 
 on:
   workflow_dispatch:
@@ -9,6 +9,7 @@ on:
       - 'patches/0.9.4/**'
       - 'patches/0.9.5/**'
       - 'patches/0.9.6/**'
+      - 'patches/0.9.7/**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -33,6 +34,7 @@ jobs:
           python patches/0.9.4/apply_web_engine.py
           python patches/0.9.5/enhance_touch_preview.py
           python patches/0.9.6/fix_vm_numeric_conversion.py
+          python patches/0.9.7/add_bilingual_conformance_tests.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
@@ -77,7 +79,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.9.6-APK
+          name: HUSSEIN-CODE-0.9.7-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
