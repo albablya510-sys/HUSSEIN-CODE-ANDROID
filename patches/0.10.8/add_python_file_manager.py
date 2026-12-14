@@ -23,10 +23,11 @@ if source.count(anchor) != 1:
     raise SystemExit("Could not uniquely locate output panel")
 source = source.replace(anchor, button, 1)
 if "private var currentPythonFile: java.io.File? = null" not in source:
-    class_anchor = "class MainActivity : AppCompatActivity() {"
-    if source.count(class_anchor) != 1:
+    import re
+    class_match = re.search(r"(?m)^class MainActivity[^\n]*\{", source)
+    if class_match is None:
         raise SystemExit("Could not locate MainActivity class declaration")
-    source = source.replace(class_anchor, class_anchor + "\n    private var currentPythonFile: java.io.File? = null", 1)
+    source = source[:class_match.end()] + "\n    private var currentPythonFile: java.io.File? = null" + source[class_match.end():]
 
 marker = "    private fun looksLikeWebProject(source: String): Boolean {"
 method = r'''    private fun saveCurrentPythonFile() {
