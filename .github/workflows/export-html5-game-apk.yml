@@ -1,0 +1,166 @@
+name: Export HTML5 Game to Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Game display name"
+        required: true
+        type: string
+        default: "My HTML5 Game"
+      package_id:
+        description: "Android package ID"
+        required: true
+        type: string
+        default: "com.husseincode.game"
+      game_html_base64:
+        description: "Base64-encoded complete HTML5 game document"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-game-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate inputs and decode game
+        shell: bash
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_ID: ${{ inputs.package_id }}
+          GAME_HTML_BASE64: ${{ inputs.game_html_base64 }}
+        run: |
+          set -euo pipefail
+          [[ "$PACKAGE_ID" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Invalid Android package ID"; exit 1; }
+          [[ -n "$APP_NAME" && ${#APP_NAME} -le 50 ]] || { echo "Game name must be 1-50 characters"; exit 1; }
+          mkdir -p game-project/app/src/main/assets
+          printf '%s' "$GAME_HTML_BASE64" | base64 -d > game-project/app/src/main/assets/index.html
+          test -s game-project/app/src/main/assets/index.html
+          grep -Eiq '<html|<!doctype' game-project/app/src/main/assets/index.html || { echo "Input is not a complete HTML document"; exit 1; }
+          echo "APP_NAME=$APP_NAME" >> "$GITHUB_ENV"
+          echo "PACKAGE_ID=$PACKAGE_ID" >> "$GITHUB_ENV"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Generate Android WebView wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p game-project/app/src/main/java/${PACKAGE_ID//./\/}
+          cat > game-project/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "HTML5Game"
+          include(":app")
+          EOF
+          cat > game-project/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+          cat > game-project/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          EOF
+          cat > game-project/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace System.getenv("PACKAGE_ID")
+              compileSdk 35
+              defaultConfig {
+                  applicationId System.getenv("PACKAGE_ID")
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName "1.0"
+              }
+          }
+          EOF
+          cat > game-project/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="${APP_NAME}" android:usesCleartextTraffic="false">
+                  <activity android:name=".MainActivity" android:screenOrientation="unspecified" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > game-project/app/src/main/java/${PACKAGE_ID//./\/}/MainActivity.java <<'EOF'
+          package PLACEHOLDER_PACKAGE;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebView;
+          import android.webkit.WebSettings;
+          public class MainActivity extends Activity {
+              private WebView web;
+              @Override public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().getDecorView().setSystemUiVisibility(0);
+                  web = new WebView(this);
+                  WebSettings settings = web.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+                  web.setWebChromeClient(new WebChromeClient());
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/index.html");
+              }
+              @Override public void onBackPressed() {
+                  if (web != null && web.canGoBack()) web.goBack();
+                  else super.onBackPressed();
+              }
+              @Override protected void onDestroy() {
+                  if (web != null) { web.destroy(); web = null; }
+                  super.onDestroy();
+              }
+          }
+          EOF
+          sed -i "s/PLACEHOLDER_PACKAGE/$PACKAGE_ID/" "game-project/app/src/main/java/${PACKAGE_ID//./\/}/MainActivity.java"
+
+      - name: Build game APK
+        working-directory: game-project
+        env:
+          PACKAGE_ID: ${{ inputs.package_id }}
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify APK
+        run: |
+          test -s game-project/app/build/outputs/apk/debug/app-debug.apk
+          unzip -t game-project/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload game APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HTML5-Game-APK
+          path: game-project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
