@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.10.2 Language Catalog APK
+name: Build HUSSEIN CODE 0.10.2 Language Catalog APK (retry after version fix)
 
 on:
   workflow_dispatch:
