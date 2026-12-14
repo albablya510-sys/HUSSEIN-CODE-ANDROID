@@ -84,11 +84,15 @@ new_dispatch = '''        val selectedLanguage = languageSpinner.selectedItemPos
             runPythonSource(source)
             return
         }
+        if (selectedLanguage == 10) {
+            runJavaScriptSource(source)
+            return
+        }
         if (selectedLanguage > 2) {
             val selectedName = languageSpinner.selectedItem?.toString() ?: "Unknown"
             outputView.text = t(
-                "تم اختيار لغة $selectedName. هذه اللغة موجودة في القائمة، لكن محرك الترجمة/التشغيل الخاص بها لم يُدمج بعد. ستُفعّل عند إضافة مترجمها أو بيئة تشغيلها.",
-                "Selected $selectedName. This language is listed, but its compiler/runtime is not integrated yet. It will be enabled when its toolchain is added."
+                "تم اختيار لغة $selectedName. محرك التنفيذ الخاص بها لم يُدمج بعد.",
+                "Selected $selectedName. Its execution engine has not been integrated yet."
             )
             return
         }
@@ -98,15 +102,72 @@ if source.count(old_dispatch) != 1:
     raise SystemExit("Could not uniquely locate language dispatch")
 source = source.replace(old_dispatch, new_dispatch, 1)
 
+if "private fun runJavaScriptSource(source: String)" not in source:
+    method = r'''    private fun runJavaScriptSource(source: String) {
+        val encoded = android.util.Base64.encodeToString(
+            source.toByteArray(Charsets.UTF_8),
+            android.util.Base64.NO_WRAP
+        )
+        val html = """
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+              body { font-family: monospace; padding: 16px; background: #eef4fb; color: #18324b; }
+              pre { white-space: pre-wrap; overflow-wrap: anywhere; background: white; padding: 16px; border-radius: 10px; }
+              .error { color: #b42318; }
+            </style></head><body>
+            <h3>HUSSEIN CODE — JavaScript</h3><pre id="result"></pre>
+            <script>
+              const output = document.getElementById('result');
+              const write = (kind, args) => {
+                const line = args.map(v => {
+                  try { return typeof v === 'object' ? JSON.stringify(v) : String(v); }
+                  catch (_) { return String(v); }
+                }).join(' ');
+                const row = document.createElement('div');
+                if (kind === 'error') row.className = 'error';
+                row.textContent = line;
+                output.appendChild(row);
+              };
+              ['log','info','warn','error'].forEach(kind => {
+                console[kind] = (...args) => write(kind, args);
+              });
+              window.onerror = (message, file, line, column) => {
+                write('error', ['JavaScript error: ' + message + ' (' + line + ':' + column + ')']);
+              };
+              try {
+                const code = atob('$encoded');
+                (new Function(code))();
+              } catch (error) {
+                write('error', [error.name + ': ' + error.message]);
+              }
+            </script></body></html>
+        """.trimIndent()
+        showWebPreview(html)
+        outputView.text = t(
+            "تم تشغيل JavaScript داخل محرك الويب المدمج.",
+            "JavaScript executed in the embedded web engine."
+        )
+    }
+
+'''
+    marker = "    private fun looksLikeWebProject(source: String): Boolean {"
+    if source.count(marker) != 1:
+        raise SystemExit("Could not locate method insertion point for JavaScript runtime")
+    source = source.replace(marker, method + marker, 1)
+
 MAIN.write_text(source, encoding="utf-8")
 
 gradle = GRADLE.read_text(encoding="utf-8")
 if "versionName '0.10.0'" in gradle:
-    gradle = gradle.replace("versionName '0.10.0'", "versionName '0.10.2'", 1)
+    gradle = gradle.replace("versionName '0.10.0'", "versionName '0.10.3'", 1)
 elif "versionName '0.10.1'" in gradle:
-    gradle = gradle.replace("versionName '0.10.1'", "versionName '0.10.2'", 1)
-elif "versionName '0.10.2'" not in gradle:
+    gradle = gradle.replace("versionName '0.10.1'", "versionName '0.10.3'", 1)
+elif "versionName '0.10.2'" in gradle:
+    gradle = gradle.replace("versionName '0.10.2'", "versionName '0.10.3'", 1)
+elif "versionName '0.10.3'" not in gradle:
     raise SystemExit("Could not safely identify current app version")
 GRADLE.write_text(gradle, encoding="utf-8")
 
-print("Added 65+ language choices, explicit choose-language label, safe unsupported-toolchain message, and version 0.10.2")
+print("Added 65+ language choices, JavaScript WebView execution adapter, and version 0.10.3")
