@@ -39,3 +39,18 @@ Do not add another product studio or media-generation feature until the HCL core
 ## Scope guard
 
 The next code change must be based on the baseline audit of the archived source. Do not invent a new grammar, silently change existing syntax, or claim HCL is a mature independent language until these acceptance criteria are demonstrated.
+
+
+## International direction — English canonical, Arabic first-class
+
+The intended internationalization policy is recorded in `docs/HCL_INTERNATIONALIZATION_AND_COMPATIBILITY_POLICY.md`. English spellings are the target canonical forms for the international grammar and documentation, while existing Arabic spellings remain first-class aliases. This is a design decision, not a claim that the runtime has already been changed.
+
+The next language work must start with an inventory of actual lexer/parser/runtime aliases in the archived source. Add paired tests before changing parser behavior. Preserve the current Arabic programs and require equivalent behavior for Arabic and English forms. Do not remove Arabic syntax or introduce a second runtime.
+
+## Next milestone: bilingual conformance baseline
+
+1. Inspect the exact 0.9.6 archived source and extract the implemented keyword and built-in alias table.
+2. Add a table-driven test suite that runs paired Arabic and English programs through the interpreter.
+3. Run the same supported examples through the VM and record any parity gaps rather than hiding them.
+4. Publish an updated source-derived language reference with canonical English examples and equivalent Arabic examples.
+5. Only after these checks pass, implement any parser/editor changes and prepare a new APK.
