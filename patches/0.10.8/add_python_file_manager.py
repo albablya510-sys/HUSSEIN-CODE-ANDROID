@@ -27,18 +27,38 @@ if "private var currentPythonFile: java.io.File? = null" not in source:
     class_match = re.search(r"(?m)^class MainActivity[^\n]*\{", source)
     if class_match is None:
         raise SystemExit("Could not locate MainActivity class declaration")
-    source = source[:class_match.end()] + "\n    private var currentPythonFile: java.io.File? = null" + source[class_match.end():]
+    source = source[:class_match.end()] + "\n    private var currentPythonFile: java.io.File? = null\n    private var pythonFileWatcherAttached = false" + source[class_match.end():]
 
 marker = "    private fun looksLikeWebProject(source: String): Boolean {"
-method = r'''    private fun saveCurrentPythonFile() {
+method = r'''    private fun attachPythonFileAutoSave() {
+        if (pythonFileWatcherAttached) return
+        sourceEditor.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(editable: android.text.Editable?) {
+                val file = currentPythonFile ?: return
+                try {
+                    file.writeText(editable?.toString() ?: "", Charsets.UTF_8)
+                } catch (e: Exception) {
+                    outputView.text = t("تعذر الحفظ التلقائي: " + (e.message ?: "خطأ"), "Auto-save failed: " + (e.message ?: "error"))
+                }
+            }
+        })
+        pythonFileWatcherAttached = true
+    }
+
+    private fun saveCurrentPythonFile() {
         val file = currentPythonFile
         if (file == null) {
             android.widget.Toast.makeText(this, t("افتح ملفاً أو أنشئ ملفاً أولاً", "Open or create a file first"), android.widget.Toast.LENGTH_LONG).show()
             return
         }
         try {
-            file.writeText(sourceEditor.text.toString(), Charsets.UTF_8)
-            outputView.text = t("تم حفظ الملف: " + file.name, "Saved file: " + file.name)
+            val editorContent = sourceEditor.text.toString()
+            file.writeText(editorContent, Charsets.UTF_8)
+            val diskContent = file.readText(Charsets.UTF_8)
+            if (diskContent != editorContent) throw java.io.IOException("Saved content verification failed")
+            outputView.text = t("تم حفظ الملف والتحقق منه: " + file.name, "File saved and verified: " + file.name)
             android.widget.Toast.makeText(this, t("تم حفظ الملف بنجاح", "File saved successfully"), android.widget.Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             outputView.text = t("فشل حفظ الملف: " + (e.message ?: "خطأ غير معروف"), "Could not save file: " + (e.message ?: "Unknown error"))
@@ -57,8 +77,9 @@ method = r'''    private fun saveCurrentPythonFile() {
             .setItems(files.map { it.name }.toTypedArray()) { _, which ->
                 val selected = files[which]
                 try {
-                    sourceEditor.setText(selected.readText(Charsets.UTF_8))
                     currentPythonFile = selected
+                    sourceEditor.setText(selected.readText(Charsets.UTF_8))
+                    attachPythonFileAutoSave()
                     outputView.text = t("تم فتح الملف: " + selected.name, "Opened file: " + selected.name)
                 } catch (e: Exception) {
                     android.widget.Toast.makeText(this, e.message ?: "Read error", android.widget.Toast.LENGTH_LONG).show()
@@ -111,6 +132,7 @@ method = r'''    private fun saveCurrentPythonFile() {
                     file.createNewFile()
                     currentPythonFile = file
                     sourceEditor.setText("")
+                    attachPythonFileAutoSave()
                     outputView.text = t("تم إنشاء الملف: " + name, "Created file: " + name)
                 } catch (e: Exception) {
                     android.widget.Toast.makeText(this, e.message ?: "Create error", android.widget.Toast.LENGTH_LONG).show()
