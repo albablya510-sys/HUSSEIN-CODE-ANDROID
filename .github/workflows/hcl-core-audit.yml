@@ -1,0 +1,45 @@
+name: HCL Core Source Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip'
+      - '.github/workflows/hcl-core-audit.yml'
+      - 'tools/audit_hcl_core.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract source archive
+        run: |
+          unzip -q HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip -d source
+          test -d source/hcl92/rev6work
+      - name: Audit language runtime and tests
+        run: |
+          python tools/audit_hcl_core.py source/hcl92/rev6work > HCL_CORE_AUDIT.md
+          cat HCL_CORE_AUDIT.md
+      - name: Run existing language tests
+        working-directory: source/hcl92/rev6work
+        env:
+          PYTHONPATH: app/src/main/python
+        run: |
+          python -m py_compile app/src/main/python/hussein.py app/src/main/python/hussein_vm.py app/src/main/python/android_bridge.py
+          python -m unittest -v
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: HCL-CORE-AUDIT
+          path: HCL_CORE_AUDIT.md
+          if-no-files-found: error
+          retention-days: 14
