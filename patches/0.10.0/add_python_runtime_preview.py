@@ -43,18 +43,38 @@ if "Language / اللغة" not in source:
     )
 
 replace_once(
-    '''        if (looksLikeWebProject(source)) {
+    '''        val selectedEngine = engineSpinner.selectedItemPosition
+        if (selectedEngine == 2 || looksLikeWebProject(source)) {
+            if (!looksLikeWebProject(source)) {
+                outputView.text = t(
+                    "محرك الويب يحتاج ملف HTML كامل يبدأ بـ <!DOCTYPE html> أو <html>.",
+                    "The Web engine needs a complete HTML document beginning with <!DOCTYPE html> or <html>."
+                )
+                return
+            }
             showWebPreview(source)
             return
         }
 ''',
     '''        val selectedLanguage = languageSpinner.selectedItemPosition
         if (selectedLanguage == 2 || (selectedLanguage == 0 && looksLikeWebProject(source))) {
+            if (!looksLikeWebProject(source)) {
+                outputView.text = t(
+                    "اختر مشروع HTML كامل يبدأ بـ <!DOCTYPE html> أو <html>.",
+                    "Select a complete HTML document beginning with <!DOCTYPE html> or <html>."
+                )
+                return
+            }
             showWebPreview(source)
             return
         }
         if (selectedLanguage == 1) {
             runPythonSource(source)
+            return
+        }
+        val selectedEngine = engineSpinner.selectedItemPosition
+        if (selectedEngine == 2) {
+            outputView.text = t("اختر لغة HTML لتشغيل مشروع الويب.", "Select HTML to run a web project.")
             return
         }
 ''',
