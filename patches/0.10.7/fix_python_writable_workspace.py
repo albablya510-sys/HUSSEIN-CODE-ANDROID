@@ -60,13 +60,15 @@ if runner.count(old_body) != 1:
 runner = runner.replace(old_body, new_body, 1)
 RUNNER.write_text(runner, encoding="utf-8")
 
-tests = ROOT / "test_python_runtime.py"
-if tests.exists():
-    test_source = tests.read_text(encoding="utf-8")
-    if "test_writable_workspace_file_round_trip" not in test_source:
-        test_method = """    def test_writable_workspace_file_round_trip(self):
-        import tempfile
-        from pathlib import Path
+workspace_test = ROOT / "test_python_workspace.py"
+workspace_test.write_text("""import tempfile
+import unittest
+from pathlib import Path
+from python_runner import run_code
+
+
+class PythonWorkspaceTests(unittest.TestCase):
+    def test_writable_workspace_file_round_trip(self):
         with tempfile.TemporaryDirectory() as workspace:
             result = run_code(
                 "from pathlib import Path\\np = Path('hussein_test.txt')\\np.write_text('HUSSEIN CODE', encoding='utf-8')\\nprint(p.read_text(encoding='utf-8'))",
@@ -75,12 +77,10 @@ if tests.exists():
             self.assertEqual(result.strip(), "HUSSEIN CODE")
             self.assertEqual((Path(workspace) / "hussein_test.txt").read_text(encoding="utf-8"), "HUSSEIN CODE")
 
-"""
-        marker = '\\n\\nif __name__ == "__main__":'
-        if test_source.count(marker) != 1:
-            raise SystemExit("Could not locate unittest main guard for safe test insertion")
-        test_source = test_source.replace(marker, "\\n\\n" + test_method + "if __name__ == \"__main__\":", 1)
-        tests.write_text(test_source, encoding="utf-8")
+
+if __name__ == "__main__":
+    unittest.main()
+""", encoding="utf-8")
 
 gradle = GRADLE.read_text(encoding="utf-8")
 if "versionName '0.10.6'" in gradle:
