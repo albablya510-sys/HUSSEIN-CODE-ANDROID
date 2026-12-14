@@ -1,6 +1,6 @@
 from pathlib import Path
 
-target = Path("project/app/src/main/java/com/husseincode/mobile/MainActivity.kt")
+target = Path("hcl92/rev6work/app/src/main/java/com/husseincode/mobile/MainActivity.kt")
 source = target.read_text(encoding="utf-8")
 
 old_editor = """            minLines = 9
