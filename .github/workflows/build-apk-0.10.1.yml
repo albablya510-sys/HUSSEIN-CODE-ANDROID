@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.10.2 Language Catalog APK (retry after version fix)
+name: Build HUSSEIN CODE 0.10.3 JavaScript Runtime APK
 
 on:
   workflow_dispatch:
@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'patches/0.10.1/**'
+      - 'patches/0.10.2/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
 permissions:
@@ -80,7 +81,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.10.2-LANGUAGE-CATALOG-APK
+          name: HUSSEIN-CODE-0.10.3-JAVASCRIPT-RUNTIME-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
