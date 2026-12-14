@@ -1,0 +1,116 @@
+from pathlib import Path
+ROOT = Path("hcl92/rev6work")
+MAIN = ROOT / "app/src/main/java/com/husseincode/mobile/MainActivity.kt"
+GRADLE = ROOT / "app/build.gradle"
+source = MAIN.read_text(encoding="utf-8")
+anchor = """        val outputScroll = ScrollView(this).apply {
+"""
+button = '''        val filesButton = Button(this).apply {
+            text = t("مدير ملفات Python", "Python File Manager")
+            setOnClickListener { showPythonFileManager() }
+        }
+        root.addView(filesButton, matchWrap())
+
+        val outputScroll = ScrollView(this).apply {
+'''
+if source.count(anchor) != 1:
+    raise SystemExit("Could not uniquely locate output panel")
+source = source.replace(anchor, button, 1)
+marker = "    private fun looksLikeWebProject(source: String): Boolean {"
+method = r'''    private fun pythonWorkspace(): java.io.File =
+        java.io.File(filesDir, "python_workspace").apply { mkdirs() }
+
+    private fun showPythonFileManager() {
+        val files = pythonWorkspace().listFiles()
+            ?.filter { it.isFile && !it.name.startsWith(".") }
+            ?.sortedBy { it.name.lowercase() }?.toTypedArray() ?: emptyArray()
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(t("ملفات Python المحفوظة", "Saved Python files"))
+            .setItems(files.map { it.name }.toTypedArray()) { _, which ->
+                val selected = files[which]
+                try {
+                    sourceEditor.setText(selected.readText(Charsets.UTF_8))
+                    outputView.text = t("تم فتح الملف: " + selected.name, "Opened file: " + selected.name)
+                } catch (e: Exception) {
+                    android.widget.Toast.makeText(this, e.message ?: "Read error", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            .setPositiveButton(t("ملف جديد", "New file")) { _, _ -> promptNewPythonFile() }
+            .setNegativeButton(t("إغلاق", "Close"), null).create()
+        dialog.setOnShowListener {
+            dialog.listView.setOnItemLongClickListener { _, _, which, _ ->
+                val selected = files[which]
+                android.app.AlertDialog.Builder(this).setTitle(selected.name)
+                    .setItems(arrayOf(t("إعادة تسمية", "Rename"), t("حذف", "Delete"), t("مشاركة المحتوى", "Share contents"))) { _, action ->
+                        when (action) {
+                            0 -> promptRenamePythonFile(selected)
+                            1 -> android.app.AlertDialog.Builder(this)
+                                .setMessage(t("حذف الملف " + selected.name + "؟", "Delete " + selected.name + "?"))
+                                .setPositiveButton(t("حذف", "Delete")) { _, _ ->
+                                    if (!selected.delete()) android.widget.Toast.makeText(this, t("تعذر حذف الملف", "Could not delete file"), android.widget.Toast.LENGTH_LONG).show()
+                                }.setNegativeButton(t("إلغاء", "Cancel"), null).show()
+                            2 -> try {
+                                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(android.content.Intent.EXTRA_SUBJECT, selected.name)
+                                    putExtra(android.content.Intent.EXTRA_TEXT, selected.readText(Charsets.UTF_8))
+                                }
+                                startActivity(android.content.Intent.createChooser(send, t("مشاركة الملف", "Share file")))
+                            } catch (e: Exception) {
+                                android.widget.Toast.makeText(this, e.message ?: "Share error", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }.show()
+                true
+            }
+        }
+        dialog.show()
+    }
+
+    private fun promptNewPythonFile() {
+        val nameInput = android.widget.EditText(this).apply { hint = "example.py"; singleLine = true }
+        android.app.AlertDialog.Builder(this).setTitle(t("إنشاء ملف جديد", "Create new file"))
+            .setView(nameInput).setPositiveButton(t("إنشاء", "Create")) { _, _ ->
+                val name = nameInput.text.toString().trim()
+                if (!name.matches(Regex("[A-Za-z0-9_ .-]{1,64}")) || name == "." || name == "..") {
+                    android.widget.Toast.makeText(this, t("اسم الملف غير صالح", "Invalid file name"), android.widget.Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                val file = java.io.File(pythonWorkspace(), name)
+                if (file.exists()) android.widget.Toast.makeText(this, t("الملف موجود مسبقاً", "File already exists"), android.widget.Toast.LENGTH_LONG).show()
+                else try {
+                    file.createNewFile()
+                    sourceEditor.setText("")
+                    outputView.text = t("تم إنشاء الملف: " + name, "Created file: " + name)
+                } catch (e: Exception) {
+                    android.widget.Toast.makeText(this, e.message ?: "Create error", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }.setNegativeButton(t("إلغاء", "Cancel"), null).show()
+    }
+
+    private fun promptRenamePythonFile(file: java.io.File) {
+        val nameInput = android.widget.EditText(this).apply { setText(file.name); singleLine = true }
+        android.app.AlertDialog.Builder(this).setTitle(t("إعادة تسمية الملف", "Rename file"))
+            .setView(nameInput).setPositiveButton(t("حفظ", "Save")) { _, _ ->
+                val name = nameInput.text.toString().trim()
+                if (!name.matches(Regex("[A-Za-z0-9_ .-]{1,64}")) || name == "." || name == "..") {
+                    android.widget.Toast.makeText(this, t("اسم الملف غير صالح", "Invalid file name"), android.widget.Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                val target = java.io.File(pythonWorkspace(), name)
+                if (target.exists() || !file.renameTo(target)) android.widget.Toast.makeText(this, t("تعذرت إعادة التسمية", "Rename failed"), android.widget.Toast.LENGTH_LONG).show()
+            }.setNegativeButton(t("إلغاء", "Cancel"), null).show()
+    }
+
+'''
+if source.count(marker) != 1:
+    raise SystemExit("Could not locate method insertion point")
+source = source.replace(marker, method + marker, 1)
+MAIN.write_text(source, encoding="utf-8")
+gradle = GRADLE.read_text(encoding="utf-8")
+if "versionName '0.10.7'" in gradle:
+    gradle = gradle.replace("versionName '0.10.7'", "versionName '0.10.8'", 1)
+elif "versionName '0.10.8'" not in gradle:
+    raise SystemExit("Could not safely identify app version")
+GRADLE.write_text(gradle, encoding="utf-8")
+print("Added Python file manager and version 0.10.8")
