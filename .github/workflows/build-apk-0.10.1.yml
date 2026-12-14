@@ -102,3 +102,5 @@ jobs:
 # Rebuild after Kotlin File import fix.
 
 # Rebuild after workspace path simplification.
+
+# Trigger build for Python file manager release 0.10.8.
