@@ -28,18 +28,22 @@ jobs:
       - name: Audit language runtime and tests
         run: |
           python tools/audit_hcl_core.py source/hcl92/rev6work > HCL_CORE_AUDIT.md
+          mkdir -p HCL_AUDIT_BUNDLE/source
+          cp HCL_CORE_AUDIT.md HCL_AUDIT_BUNDLE/
+          cp source/hcl92/rev6work/app/src/main/python/{hussein.py,hussein_vm.py,android_bridge.py,type_analyzer.py} HCL_AUDIT_BUNDLE/source/
+          cp source/hcl92/rev6work/test_*.py HCL_AUDIT_BUNDLE/source/
           cat HCL_CORE_AUDIT.md
       - name: Run existing language tests
         working-directory: source/hcl92/rev6work
         env:
           PYTHONPATH: app/src/main/python
         run: |
-          python -m py_compile app/src/main/python/hussein.py app/src/main/python/hussein_vm.py app/src/main/python/android_bridge.py
+          python -m py_compile app/src/main/python/hussein.py app/src/main/python/hussein_vm.py app/src/main/python/android_bridge.py app/src/main/python/type_analyzer.py
           python -m unittest -v
-      - name: Upload audit report
+      - name: Upload audit and source bundle
         uses: actions/upload-artifact@v4
         with:
           name: HCL-CORE-AUDIT
-          path: HCL_CORE_AUDIT.md
+          path: HCL_AUDIT_BUNDLE/
           if-no-files-found: error
           retention-days: 14
