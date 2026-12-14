@@ -11,13 +11,40 @@ button = '''        val filesButton = Button(this).apply {
         }
         root.addView(filesButton, matchWrap())
 
+        val saveFileButton = Button(this).apply {
+            text = t("حفظ الملف", "Save file")
+            setOnClickListener { saveCurrentPythonFile() }
+        }
+        root.addView(saveFileButton, matchWrap())
+
         val outputScroll = ScrollView(this).apply {
 '''
 if source.count(anchor) != 1:
     raise SystemExit("Could not uniquely locate output panel")
 source = source.replace(anchor, button, 1)
+if "private var currentPythonFile: java.io.File? = null" not in source:
+    class_anchor = "class MainActivity : AppCompatActivity() {"
+    if source.count(class_anchor) != 1:
+        raise SystemExit("Could not locate MainActivity class declaration")
+    source = source.replace(class_anchor, class_anchor + "\n    private var currentPythonFile: java.io.File? = null", 1)
+
 marker = "    private fun looksLikeWebProject(source: String): Boolean {"
-method = r'''    private fun pythonWorkspace(): java.io.File =
+method = r'''    private fun saveCurrentPythonFile() {
+        val file = currentPythonFile
+        if (file == null) {
+            android.widget.Toast.makeText(this, t("افتح ملفاً أو أنشئ ملفاً أولاً", "Open or create a file first"), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            file.writeText(sourceEditor.text.toString(), Charsets.UTF_8)
+            outputView.text = t("تم حفظ الملف: " + file.name, "Saved file: " + file.name)
+            android.widget.Toast.makeText(this, t("تم حفظ الملف بنجاح", "File saved successfully"), android.widget.Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            outputView.text = t("فشل حفظ الملف: " + (e.message ?: "خطأ غير معروف"), "Could not save file: " + (e.message ?: "Unknown error"))
+        }
+    }
+
+    private fun pythonWorkspace(): java.io.File =
         java.io.File(filesDir, "python_workspace").apply { mkdirs() }
 
     private fun showPythonFileManager() {
@@ -30,6 +57,7 @@ method = r'''    private fun pythonWorkspace(): java.io.File =
                 val selected = files[which]
                 try {
                     sourceEditor.setText(selected.readText(Charsets.UTF_8))
+                    currentPythonFile = selected
                     outputView.text = t("تم فتح الملف: " + selected.name, "Opened file: " + selected.name)
                 } catch (e: Exception) {
                     android.widget.Toast.makeText(this, e.message ?: "Read error", android.widget.Toast.LENGTH_LONG).show()
@@ -80,6 +108,7 @@ method = r'''    private fun pythonWorkspace(): java.io.File =
                 if (file.exists()) android.widget.Toast.makeText(this, t("الملف موجود مسبقاً", "File already exists"), android.widget.Toast.LENGTH_LONG).show()
                 else try {
                     file.createNewFile()
+                    currentPythonFile = file
                     sourceEditor.setText("")
                     outputView.text = t("تم إنشاء الملف: " + name, "Created file: " + name)
                 } catch (e: Exception) {
