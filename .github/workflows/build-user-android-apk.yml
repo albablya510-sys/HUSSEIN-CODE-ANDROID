@@ -31,7 +31,7 @@ jobs:
         run: |
           APP_NAME="${{ inputs.app_name || 'Hussein Test App' }}"
           PACKAGE_ID="${{ inputs.package_id || 'com.husseincode.generatedapp' }}"
-          [[ "$PACKAGE_ID" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Invalid package ID"; exit 1; }
+          [[ "$PACKAGE_ID" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Invalid package ID"; exit 1; }
           [[ "$APP_NAME" != *$'\n'* ]] || { echo "Invalid app name"; exit 1; }
 
       - name: Set up Java
@@ -55,8 +55,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APP_NAME="${{ inputs.app_name }}"
-          PACKAGE_ID="${{ inputs.package_id }}"
+          APP_NAME="${{ inputs.app_name || 'Hussein Test App' }}"
+          PACKAGE_ID="${{ inputs.package_id || 'com.husseincode.generatedapp' }}"
           APP_PATH="generated-app"
           PACKAGE_PATH="${PACKAGE_ID//./\/}"
           mkdir -p "$APP_PATH/app/src/main/java/$PACKAGE_PATH"
@@ -143,7 +143,7 @@ jobs:
       - name: Build APK
         working-directory: generated-app
         env:
-          PACKAGE_ID: ${{ inputs.package_id }}
+          PACKAGE_ID: ${{ inputs.package_id || 'com.husseincode.generatedapp' }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Verify APK
