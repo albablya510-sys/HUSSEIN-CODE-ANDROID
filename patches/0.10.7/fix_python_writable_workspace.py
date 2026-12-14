@@ -7,13 +7,8 @@ GRADLE = ROOT / "app/build.gradle"
 
 # Pass Android's private, writable workspace into the embedded Python runtime.
 source = MAIN.read_text(encoding="utf-8")
-if "import java.io.File" not in source:
-    package_line = next((line for line in source.splitlines() if line.startswith("package ")), None)
-    if package_line is None:
-        raise SystemExit("Could not locate Kotlin package declaration for File import")
-    source = source.replace(package_line, package_line + "\\n\\nimport java.io.File", 1)
 old_call = 'Python.getInstance().getModule("python_runner").callAttr("run_code", source).toString()'
-new_call = 'Python.getInstance().getModule("python_runner").callAttr("run_code", source, File(filesDir, "python_workspace").absolutePath).toString()'
+new_call = 'Python.getInstance().getModule("python_runner").callAttr("run_code", source, filesDir.absolutePath + "/python_workspace").toString()'
 if source.count(old_call) != 1:
     raise SystemExit("Could not uniquely locate Python run_code call; refusing unsafe edit")
 source = source.replace(old_call, new_call, 1)
