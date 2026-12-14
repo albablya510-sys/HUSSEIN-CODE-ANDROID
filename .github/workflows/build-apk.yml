@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip'
+      - 'patches/0.9.4/**'
       - 'patches/0.9.5/**'
       - '.github/workflows/build-apk.yml'
 
@@ -28,7 +29,8 @@ jobs:
         run: |
           unzip -q HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip
           test -d hcl92/rev6work
-          python patches/0.9.5/apply_web_engine.py
+          python patches/0.9.4/apply_web_engine.py
+          python patches/0.9.5/enhance_touch_preview.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
