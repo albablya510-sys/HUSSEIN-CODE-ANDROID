@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-user-android-apk.yml'
+      - 'README.md'
   workflow_dispatch:
     inputs:
       app_name:
