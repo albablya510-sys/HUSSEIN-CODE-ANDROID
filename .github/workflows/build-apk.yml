@@ -1,4 +1,4 @@
-name: Build Hussein Code 0.9.7 Bilingual Conformance APK
+name: Build Hussein Code 0.10.0 Python Runtime Preview APK
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ on:
       - 'patches/0.9.5/**'
       - 'patches/0.9.6/**'
       - 'patches/0.9.7/**'
+      - 'patches/0.10.0/**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -35,13 +36,14 @@ jobs:
           python patches/0.9.5/enhance_touch_preview.py
           python patches/0.9.6/fix_vm_numeric_conversion.py
           python patches/0.9.7/add_bilingual_conformance_tests.py
+          python patches/0.10.0/add_python_runtime_preview.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
         env:
           PYTHONPATH: app/src/main/python
         run: |
-          python -m py_compile app/src/main/python/hussein.py app/src/main/python/hussein_vm.py app/src/main/python/android_bridge.py
+          python -m py_compile app/src/main/python/hussein.py app/src/main/python/hussein_vm.py app/src/main/python/android_bridge.py app/src/main/python/python_runner.py
           python -m unittest -q
 
       - name: Set up Java
@@ -79,7 +81,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.9.7-APK
+          name: HUSSEIN-CODE-0.10.0-PYTHON-PREVIEW-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
