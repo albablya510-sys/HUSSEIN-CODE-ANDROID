@@ -110,3 +110,5 @@ jobs:
 # Rebuild after MainActivity class detection fix.
 
 # Rebuild after verified Python file autosave fix.
+
+# Rebuild after guarded Python file restore fix.
