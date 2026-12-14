@@ -64,9 +64,7 @@ tests = ROOT / "test_python_runtime.py"
 if tests.exists():
     test_source = tests.read_text(encoding="utf-8")
     if "test_writable_workspace_file_round_trip" not in test_source:
-        test_source += '''
-
-    def test_writable_workspace_file_round_trip(self):
+        test_method = """    def test_writable_workspace_file_round_trip(self):
         import tempfile
         from pathlib import Path
         with tempfile.TemporaryDirectory() as workspace:
@@ -76,7 +74,12 @@ if tests.exists():
             )
             self.assertEqual(result.strip(), "HUSSEIN CODE")
             self.assertEqual((Path(workspace) / "hussein_test.txt").read_text(encoding="utf-8"), "HUSSEIN CODE")
-'''
+
+"""
+        marker = '\\n\\nif __name__ == "__main__":'
+        if test_source.count(marker) != 1:
+            raise SystemExit("Could not locate unittest main guard for safe test insertion")
+        test_source = test_source.replace(marker, "\\n\\n" + test_method + "if __name__ == \"__main__\":", 1)
         tests.write_text(test_source, encoding="utf-8")
 
 gradle = GRADLE.read_text(encoding="utf-8")
