@@ -101,7 +101,9 @@ source = source.replace(old_dispatch, new_dispatch, 1)
 MAIN.write_text(source, encoding="utf-8")
 
 gradle = GRADLE.read_text(encoding="utf-8")
-if "versionName '0.10.1'" in gradle:
+if "versionName '0.10.0'" in gradle:
+    gradle = gradle.replace("versionName '0.10.0'", "versionName '0.10.2'", 1)
+elif "versionName '0.10.1'" in gradle:
     gradle = gradle.replace("versionName '0.10.1'", "versionName '0.10.2'", 1)
 elif "versionName '0.10.2'" not in gradle:
     raise SystemExit("Could not safely identify current app version")
