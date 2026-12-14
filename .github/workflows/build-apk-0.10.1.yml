@@ -108,3 +108,5 @@ jobs:
 # Trigger release build for 0.10.9 save-file support.
 
 # Rebuild after MainActivity class detection fix.
+
+# Rebuild after verified Python file autosave fix.
