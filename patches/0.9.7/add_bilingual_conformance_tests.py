@@ -114,4 +114,9 @@ if TEST.exists():
         raise SystemExit("Refusing to overwrite an existing bilingual conformance test")
 else:
     TEST.write_text(content, encoding="utf-8")
-print("Installed table-driven Arabic/English conformance tests")
+gradle = GRADLE.read_text(encoding="utf-8")
+if "versionName '0.9.6'" in gradle:
+    GRADLE.write_text(gradle.replace("versionName '0.9.6'", "versionName '0.9.7'", 1), encoding="utf-8")
+elif "versionName '0.9.7'" not in gradle:
+    raise SystemExit("Could not safely identify the current app versionName")
+print("Installed table-driven Arabic/English conformance tests and set app version to 0.9.7")
