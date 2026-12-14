@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.10.6 Output Scrolling Fix APK
+name: Build HUSSEIN CODE 0.10.7 Python Writable Workspace APK
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ on:
       - 'patches/0.10.4/**'
       - 'patches/0.10.5/**'
       - 'patches/0.10.6/**'
+      - 'patches/0.10.7/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
 permissions:
@@ -43,6 +44,7 @@ jobs:
           python patches/0.10.5/diagnose_results_view.py
           python patches/0.10.5/fix_results_panel_scrolling.py
           python patches/0.10.6/fix_output_touch_interception.py
+          python patches/0.10.7/fix_python_writable_workspace.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
@@ -88,7 +90,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.10.6-OUTPUT-SCROLLING-FIX-APK
+          name: HUSSEIN-CODE-0.10.7-PYTHON-WRITABLE-WORKSPACE-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
