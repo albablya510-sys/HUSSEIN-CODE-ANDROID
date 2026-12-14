@@ -68,7 +68,7 @@ method = r'''    private fun pythonWorkspace(): java.io.File =
     }
 
     private fun promptNewPythonFile() {
-        val nameInput = android.widget.EditText(this).apply { hint = "example.py"; singleLine = true }
+        val nameInput = android.widget.EditText(this).apply { hint = "example.py"; setSingleLine(true) }
         android.app.AlertDialog.Builder(this).setTitle(t("إنشاء ملف جديد", "Create new file"))
             .setView(nameInput).setPositiveButton(t("إنشاء", "Create")) { _, _ ->
                 val name = nameInput.text.toString().trim()
@@ -89,7 +89,7 @@ method = r'''    private fun pythonWorkspace(): java.io.File =
     }
 
     private fun promptRenamePythonFile(file: java.io.File) {
-        val nameInput = android.widget.EditText(this).apply { setText(file.name); singleLine = true }
+        val nameInput = android.widget.EditText(this).apply { setText(file.name); setSingleLine(true) }
         android.app.AlertDialog.Builder(this).setTitle(t("إعادة تسمية الملف", "Rename file"))
             .setView(nameInput).setPositiveButton(t("حفظ", "Save")) { _, _ ->
                 val name = nameInput.text.toString().trim()
