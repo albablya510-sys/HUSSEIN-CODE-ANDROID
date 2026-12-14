@@ -138,7 +138,7 @@ source = source.replace(marker, method + marker, 1)
 MAIN.write_text(source, encoding="utf-8")
 gradle = GRADLE.read_text(encoding="utf-8")
 if "versionName '0.10.7'" in gradle:
-    gradle = gradle.replace("versionName '0.10.7'", "versionName '0.10.8'", 1)
+    gradle = gradle.replace("versionName '0.10.7'", "versionName '0.10.9'", 1)
 elif "versionName '0.10.8'" not in gradle:
     raise SystemExit("Could not safely identify app version")
 GRADLE.write_text(gradle, encoding="utf-8")
