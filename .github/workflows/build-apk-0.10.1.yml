@@ -39,6 +39,7 @@ jobs:
           python patches/0.10.1/apply_editor_layout_fix.py
           python patches/0.10.2/add_programming_language_catalog.py
           python patches/0.10.4/fix_editor_vertical_scrolling.py
+          python patches/0.10.5/diagnose_results_view.py
           python patches/0.10.5/fix_results_panel_scrolling.py
 
       - name: Run engine regression tests
