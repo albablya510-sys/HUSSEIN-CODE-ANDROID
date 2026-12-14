@@ -7,7 +7,8 @@ on:
     paths:
       - 'HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip'
       - 'patches/0.9.4/**'
-      - 'patches/0.9.5/**'\n      - 'patches/0.9.6/**'
+      - 'patches/0.9.5/**'
+      - 'patches/0.9.6/**'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -30,7 +31,8 @@ jobs:
           unzip -q HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip
           test -d hcl92/rev6work
           python patches/0.9.4/apply_web_engine.py
-          python patches/0.9.5/enhance_touch_preview.py\n          python patches/0.9.6/fix_vm_numeric_conversion.py
+          python patches/0.9.5/enhance_touch_preview.py
+          python patches/0.9.6/fix_vm_numeric_conversion.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
