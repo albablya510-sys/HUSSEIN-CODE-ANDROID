@@ -1,6 +1,10 @@
 name: Build User Android APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-user-android-apk.yml'
   workflow_dispatch:
     inputs:
       app_name:
@@ -24,8 +28,8 @@ jobs:
       - name: Validate inputs
         shell: bash
         run: |
-          APP_NAME="${{ inputs.app_name }}"
-          PACKAGE_ID="${{ inputs.package_id }}"
+          APP_NAME="${{ inputs.app_name || 'Hussein Test App' }}"
+          PACKAGE_ID="${{ inputs.package_id || 'com.husseincode.generatedapp' }}"
           [[ "$PACKAGE_ID" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Invalid package ID"; exit 1; }
           [[ "$APP_NAME" != *$'\n'* ]] || { echo "Invalid app name"; exit 1; }
 
