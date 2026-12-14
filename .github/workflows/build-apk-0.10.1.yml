@@ -23,15 +23,20 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Extract HUSSEIN CODE 0.10.0 source
+      - name: Extract Android project and apply all engine updates
         run: |
           set -euo pipefail
-          unzip -q HUSSEIN_CODE_0.10.0_MULTILANGUAGE_PHASE1_SOURCE.zip -d project
-          test -f project/app/src/main/java/com/husseincode/mobile/MainActivity.kt
+          unzip -q HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip
+          test -d hcl92/rev6work
+          python patches/0.9.4/apply_web_engine.py
+          python patches/0.9.5/enhance_touch_preview.py
+          python patches/0.9.6/fix_vm_numeric_conversion.py
+          python patches/0.9.7/add_bilingual_conformance_tests.py
+          python patches/0.10.0/add_python_runtime_preview.py
           python patches/0.10.1/apply_editor_layout_fix.py
 
       - name: Run engine regression tests
-        working-directory: project
+        working-directory: hcl92/rev6work
         env:
           PYTHONPATH: app/src/main/python
         run: |
@@ -46,9 +51,16 @@ jobs:
           java-version: '17'
 
       - name: Install Android SDK packages
+        shell: bash
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          set -euo pipefail
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -56,18 +68,18 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        working-directory: project
+        working-directory: hcl92/rev6work
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Verify APK
         run: |
-          test -s project/app/build/outputs/apk/debug/app-debug.apk
-          unzip -t project/app/build/outputs/apk/debug/app-debug.apk
+          test -s hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
+          unzip -t hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: HUSSEIN-CODE-0.10.1-EDITOR-LAYOUT-FIX-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
