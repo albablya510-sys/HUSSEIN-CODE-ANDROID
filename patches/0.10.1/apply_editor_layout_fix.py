@@ -28,9 +28,9 @@ new_content = """        // Scroll the complete IDE page on short screens; the e
             isFillViewport = true
             clipToPadding = false
             setPadding(0, 0, 0, dp(8))
-            addView(root, ScrollView.LayoutParams(
-                ScrollView.LayoutParams.MATCH_PARENT,
-                ScrollView.LayoutParams.WRAP_CONTENT
+            addView(root, android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
             ))
         }
         setContentView(pageScroll)"""
