@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.14.4 AI Security Review
+name: Build HUSSEIN CODE 0.14.5 AI Diff Approval
 
 on:
   workflow_dispatch:
@@ -87,6 +87,8 @@ jobs:
           python patches/0.14.3/set_version.py
           python patches/0.14.4/add_ai_security_review.py
           python patches/0.14.4/set_version.py
+          python patches/0.14.5/add_ai_diff_approval.py
+          python patches/0.14.5/set_version.py
 
       - name: Package complete Android source
         run: |
@@ -145,7 +147,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.14.4-AI-SECURITY-REVIEW
+          name: HUSSEIN-CODE-0.14.5-AI-DIFF-APPROVAL
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -171,3 +173,4 @@ jobs:
 # Rebuild after fixing SQL sandbox and database explorer patch quoting.
 
 # 0.14.4: evidence-based AI security review and hidden-directory context filtering.
+# 0.14.5: single-file unified diff preview, explicit approval, backup and guarded apply.
