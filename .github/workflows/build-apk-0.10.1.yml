@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.12.4 Database Explorer APK
+name: Build HUSSEIN CODE 0.13.0 Professional Editor APK
 
 on:
   workflow_dispatch:
@@ -28,6 +28,7 @@ on:
       - 'patches/0.12.2/**'
       - 'patches/0.12.3/**'
       - 'patches/0.12.4/**'
+      - 'patches/0.13.0/**'
       - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
@@ -103,6 +104,8 @@ jobs:
           python patches/0.12.3/set_version.py
           python patches/0.12.4/add_database_explorer.py
           python patches/0.12.4/set_version.py
+          python patches/0.13.0/add_professional_editor.py
+          python patches/0.13.0/set_version.py
 
       - name: Package complete Android source
         run: |
@@ -161,7 +164,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.12.4-DATABASE-EXPLORER-APK
+          name: HUSSEIN-CODE-0.13.0-PROFESSIONAL-EDITOR-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
