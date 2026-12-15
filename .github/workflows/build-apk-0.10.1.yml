@@ -63,6 +63,19 @@ jobs:
           python patches/auth/add_owner_account_management_ui.py
           python patches/auth/owner_named_accounts_and_disable.py
 
+      - name: Package complete Android source
+        run: |
+          set -euo pipefail
+          cd hcl92
+          zip -qr ../HUSSEIN-CODE-STABLE-SOURCE.zip rev6work
+      - name: Upload complete source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUSSEIN-CODE-STABLE-SOURCE
+          path: HUSSEIN-CODE-STABLE-SOURCE.zip
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
         env:
