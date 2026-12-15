@@ -17,35 +17,5 @@ if s.count(on_create) != 1:
     raise SystemExit(f"onCreate insertion point expected once, found {s.count(on_create)}")
 s = s.replace(on_create, on_create_new, 1)
 
-# Give the editor its own real vertical scroll and correctly pass gestures to the
-# outer page only when the editor reaches its top or bottom.
-editor_anchor = """            setText(initialSource ?: exampleProgram())"""
-editor_new = """            setText(initialSource ?: exampleProgram())
-            isVerticalScrollBarEnabled = true
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-            var editorLastY = 0f
-            setOnTouchListener { view, event ->
-                when (event.actionMasked) {
-                    android.view.MotionEvent.ACTION_DOWN -> {
-                        editorLastY = event.y
-                        view.parent?.requestDisallowInterceptTouchEvent(true)
-                    }
-                    android.view.MotionEvent.ACTION_MOVE -> {
-                        val dy = event.y - editorLastY
-                        val direction = if (dy > 0f) -1 else 1
-                        val editorCanContinue = view.canScrollVertically(direction)
-                        view.parent?.requestDisallowInterceptTouchEvent(editorCanContinue)
-                        editorLastY = event.y
-                    }
-                    android.view.MotionEvent.ACTION_UP,
-                    android.view.MotionEvent.ACTION_CANCEL ->
-                        view.parent?.requestDisallowInterceptTouchEvent(false)
-                }
-                false
-            }"""
-if s.count(editor_anchor) != 1:
-    raise SystemExit(f"editor insertion point expected once, found {s.count(editor_anchor)}")
-s = s.replace(editor_anchor, editor_new, 1)
-
 path.write_text(s, encoding="utf-8")
 print("Initialized Chaquopy at Activity startup and fixed independent editor/output scrolling with page edge handoff")
