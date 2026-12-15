@@ -119,8 +119,7 @@ once(
                         acceptSession(result, expectedOwner = ownerLogin)
 ''',
 "persist sign-in session")
-once(
-'''            setOnTouchListener { view, event ->
+old_touch = """            setOnTouchListener { view, event ->
                 when (event.actionMasked) {
                     android.view.MotionEvent.ACTION_DOWN,
                     android.view.MotionEvent.ACTION_MOVE ->
@@ -130,11 +129,12 @@ once(
                         view.parent?.requestDisallowInterceptTouchEvent(false)
                 }
                 false
-            }
-''',
-'''            setOnTouchListener { _, _ -> false }
-''',
-"allow home page scroll gestures over editor")
+            }"""
+new_touch = """            setOnTouchListener { _, _ -> false }"""
+if old_touch not in s:
+    raise SystemExit("Editor touch interception block not found")
+s = s.replace(old_touch, new_touch)
+
 
 p.write_text(s, encoding="utf-8")
 print("Added full-page scrolling and persisted Supabase refresh-token session restoration")
