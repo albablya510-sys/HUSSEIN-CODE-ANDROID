@@ -21,7 +21,7 @@ marker = "    private fun looksLikeWebProject(source: String): Boolean {"
 if src.count(marker) != 1:
     raise SystemExit("Could not uniquely locate SQL sandbox insertion point")
 
-methods = r"""
+methods = r'''
     private var husseinSqlSandboxDb: android.database.sqlite.SQLiteDatabase? = null
 
     private fun getHusseinSqlSandboxDb(): android.database.sqlite.SQLiteDatabase {
@@ -157,7 +157,7 @@ methods = r"""
             .show()
     }
 
-"""
+'''
 src = src.replace(marker, methods + marker, 1)
 main.write_text(src, encoding="utf-8")
 print("Added isolated in-memory SQL query lab with statement validation and result preview")
