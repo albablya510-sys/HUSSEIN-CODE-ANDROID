@@ -183,3 +183,5 @@ jobs:
 # Rebuild after guarded Python file restore fix.
 
 # Rebuild after fixing relational SQL patch Python quoting.
+
+# Rebuild after fixing SQL sandbox and database explorer patch quoting.
