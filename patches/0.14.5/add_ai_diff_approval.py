@@ -133,6 +133,6 @@ addition = r'''
 '''
 if src.count(anchor) != 1:
     raise SystemExit("Could not find security review insertion point")
-src = src.replace(anchor, anchor + "\\n" + addition, 1)
+src = src.replace(anchor, anchor + "\n" + addition, 1)
 main.write_text(src, encoding="utf-8")
 print("Added one-file unified-diff preview, explicit approval, backup, and guarded application")
