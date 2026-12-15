@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.11.6 Project Task Tracker APK
+name: Build HUSSEIN CODE 0.11.7 Project Analysis APK
 
 on:
   workflow_dispatch:
@@ -20,6 +20,7 @@ on:
       - 'patches/0.11.4/**'
       - 'patches/0.11.5/**'
       - 'patches/0.11.6/**'
+      - 'patches/0.11.7/**'
       - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
@@ -79,6 +80,7 @@ jobs:
           python patches/0.11.5/set_version.py
           python patches/0.11.6/add_project_task_tracker.py
           python patches/0.11.6/set_version.py
+          python patches/0.11.7/add_project_analysis_report.py
 
       - name: Package complete Android source
         run: |
@@ -137,7 +139,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.11.6-PROJECT-TASK-TRACKER-APK
+          name: HUSSEIN-CODE-0.11.7-PROJECT-ANALYSIS-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
