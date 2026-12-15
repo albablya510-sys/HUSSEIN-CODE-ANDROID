@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.11.2 AI Project Planner APK
+name: Build HUSSEIN CODE 0.11.3 Project Discovery APK
 
 on:
   workflow_dispatch:
@@ -16,6 +16,7 @@ on:
       - 'patches/0.11.0/**'
       - 'patches/0.11.1/**'
       - 'patches/0.11.2/**'
+      - 'patches/0.11.3/**'
       - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
@@ -68,6 +69,7 @@ jobs:
           python patches/0.11.0/add_project_workspaces.py
           python patches/0.11.1/add_project_tools.py
           python patches/0.11.2/add_ai_project_planner.py
+          python patches/0.11.3/add_project_discovery_form.py
 
       - name: Package complete Android source
         run: |
@@ -126,7 +128,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.11.2-AI-PROJECT-PLANNER-APK
+          name: HUSSEIN-CODE-0.11.3-PROJECT-DISCOVERY-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
