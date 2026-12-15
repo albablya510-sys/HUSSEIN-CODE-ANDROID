@@ -38,8 +38,8 @@ required = {
 for label, token in required.items():
     check(token in src, label)
 
-check("versionCode 28" in gradle_src, "Android versionCode 28")
-check("versionName '0.14.5'" in gradle_src, "Android versionName 0.14.5")
+check("versionCode 29" in gradle_src, "Android versionCode 28")
+check("versionName '0.14.6'" in gradle_src, "Android versionName 0.14.5")
 check(src.count("val previewChange = Button(this)") == 1, "Exactly one diff approval control")
 check(src.count("val proposeChange = Button(this)") == 1, "Exactly one diff proposal control")
 check('page.addView(securityReview, matchWrap())\\n        val proposeChange' not in src,
