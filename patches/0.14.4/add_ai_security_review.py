@@ -3,12 +3,13 @@ from pathlib import Path
 path = Path("hcl92/rev6work/app/src/main/java/com/husseincode/mobile/MainActivity.kt")
 src = path.read_text(encoding="utf-8")
 
-# Also exclude files located inside hidden directories, not just hidden filenames.
-old_filter = '!name.startsWith(".") && name !in blockedNames &&'
-new_filter = '!selectedDir.toPath().relativize(file.toPath()).any { it.toString().startsWith(".") } && name !in blockedNames &&'
-if src.count(old_filter) != 1:
-    raise SystemExit("Expected AI context filename filter was not found exactly once")
-src = src.replace(old_filter, new_filter, 1)
+# Confirm hidden directories are excluded by the hardened 0.14.3 context filter.
+if 'relative.any { it.toString().startsWith(".") }' not in src and '!selectedDir.toPath().relativize(file.toPath()).any { it.toString().startsWith(".") }' not in src:
+    old_filter = '!name.startsWith(".") && name !in blockedNames &&'
+    new_filter = '!selectedDir.toPath().relativize(file.toPath()).any { it.toString().startsWith(".") } && name !in blockedNames &&'
+    if src.count(old_filter) != 1:
+        raise SystemExit("Could not verify hidden-directory exclusion in AI context")
+    src = src.replace(old_filter, new_filter, 1)
 
 anchor = '        page.addView(quickActions, matchWrap())'
 insert = r'''
