@@ -113,25 +113,12 @@ once(
 "session restoration functions")
 
 once(
-'''                        val user = result.optJSONObject("user") ?: throw Exception("Invalid sign-in response")
-                        val uid = user.optString("id")
-                        if (ownerLogin && uid != primaryOwnerUid) throw Exception("هذا البريد ليس حساب المالك الأساسي")
-                        if (!ownerLogin && uid == primaryOwnerUid) throw Exception("استخدم دخول المالك بالبريد الإلكتروني")
-                        accessToken = result.optString("access_token")
-                        signedInUid = uid
-                        primaryOwner = uid == primaryOwnerUid
-                        runOnUiThread {
-                            if (!Python.isStarted()) Python.start(AndroidPlatform(this))
-                            buildUi()
-                        }
+'''                        val result = requestJson("/auth/v1/token?grant_type=password", "POST", payload, null)
 ''',
-'''                        acceptSession(result, expectedOwner = ownerLogin)
-                        runOnUiThread {
-                            if (!Python.isStarted()) Python.start(AndroidPlatform(this@MainActivity))
-                            buildUi()
-                        }
+'''                        val result = requestJson("/auth/v1/token?grant_type=password", "POST", payload, null)
+                        acceptSession(result, expectedOwner = ownerLogin)
 ''',
-"login session acceptance")
+"persist sign-in session"))
 
 once(
 '''    private fun signOut() {
