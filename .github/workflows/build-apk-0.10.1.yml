@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.14.0 Live AI Chat APK
+name: Build HUSSEIN CODE 0.14.1 AI Project Review APK
 
 on:
   workflow_dispatch:
@@ -79,6 +79,8 @@ jobs:
           python patches/0.13.0/set_version.py
           python patches/0.14.0/add_live_hussein_ai_chat.py
           python patches/0.14.0/set_version.py
+          python patches/0.14.1/add_ai_project_review_actions.py
+          python patches/0.14.1/set_version.py
 
       - name: Package complete Android source
         run: |
@@ -137,7 +139,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.14.0-LIVE-AI-CHAT-APK
+          name: HUSSEIN-CODE-0.14.1-AI-PROJECT-REVIEW-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
