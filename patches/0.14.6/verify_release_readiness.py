@@ -32,13 +32,13 @@ required = {
     "Pre-apply file unchanged check": "target.readText(Charsets.UTF_8) != original",
     "Pre-change backup": "backup.writeText(original, Charsets.UTF_8)",
     "Post-write verification": "target.readText(Charsets.UTF_8) != updated",
-    "Hidden directory exclusion": 'relativize(file.toPath()).any { it.toString().startsWith(".") }',
+    "Hidden directory exclusion": '!relative.any { it.toString().startsWith(".") }',
     "Secret filename exclusion": "!name.contains(\"secret\")",
 }
 for label, token in required.items():
     check(token in src, label)
 
-check("versionCode 29" in gradle_src, "Android versionCode 28")
+check("versionCode 29" in gradle_src, "Android versionCode 29")
 check("versionName '0.14.6'" in gradle_src, "Android versionName 0.14.5")
 check(src.count("val previewChange = Button(this)") == 1, "Exactly one diff approval control")
 check(src.count("val proposeChange = Button(this)") == 1, "Exactly one diff proposal control")
