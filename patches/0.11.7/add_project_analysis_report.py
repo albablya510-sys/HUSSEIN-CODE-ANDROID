@@ -127,6 +127,26 @@ methods = r'''
             val reportFile = java.io.File(project, "docs/IDEA_ANALYSIS.md")
             reportFile.parentFile?.mkdirs()
             reportFile.writeText(report, Charsets.UTF_8)
+
+            val screenMap = buildString {
+                append(if (arabic) "# خريطة الشاشات المقترحة\n\n" else "# Proposed Screen Map\n\n")
+                val screens = if (arabic) listOf("شاشة البداية والتنقل", "لوحة التحكم", "قائمة العناصر الرئيسية", "تفاصيل العنصر", "إضافة وتعديل البيانات", "البحث والتصفية", "التقارير والإعدادات") else listOf("Home and navigation", "Dashboard", "Main item list", "Item details", "Create and edit data", "Search and filters", "Reports and settings")
+                screens.forEachIndexed { idx, item -> append((idx + 1).toString() + ". " + item + "\n") }
+                append("\n" + (if (arabic) "هذه خريطة عامة أولية؛ تُحذف أو تُضاف الشاشات وفق المتطلبات المعتمدة.\n" else "This is a generic initial map; screens must be adjusted to approved requirements.\n"))
+            }
+            val dataModel = buildString {
+                append(if (arabic) "# نموذج البيانات المقترح (مسودة)\n\n" else "# Proposed Data Model (Draft)\n\n")
+                append(if (arabic) "الكيانات التالية اقتراحات أولية وليست مخططاً نهائياً:\n\n" else "The following entities are preliminary suggestions, not a final schema:\n\n")
+                candidateEntities.forEach { entity ->
+                    append("## " + entity + "\n")
+                    append("- id: معرف فريد\n")
+                    append("- created_at: وقت الإنشاء\n")
+                    append("- updated_at: وقت آخر تحديث\n\n")
+                }
+                append(if (arabic) "يجب تحديد الحقول والعلاقات والقيود والفهارس وسياسات الوصول بعد اعتماد المتطلبات.\n" else "Fields, relationships, constraints, indexes and access policies must be defined after requirements approval.\n")
+            }
+            java.io.File(project, "docs/SCREEN_MAP.md").writeText(screenMap, Charsets.UTF_8)
+            java.io.File(project, "docs/DATA_MODEL.md").writeText(dataModel, Charsets.UTF_8)
             val view = android.widget.TextView(this).apply {
                 text = report
                 textSize = 14f
