@@ -47,30 +47,30 @@ if s.count(editor_anchor) != 1:
     raise SystemExit(f"editor insertion point expected once, found {s.count(editor_anchor)}")
 s = s.replace(editor_anchor, editor_new, 1)
 
-# Replace the older always-intercepting output touch handler with edge-aware handoff.
-output_old = """        val outputScroll = ScrollView(this).apply {
-            isFillViewport = false
-            isVerticalScrollBarEnabled = true
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-            addView(outputView)
+# Replace the output listener installed by the preceding nested-scroll patch.
+listener_old = """            // Scroll output internally, then hand off to the page at the top/bottom edge.
+            var outputLastY = 0f
             setOnTouchListener { view, event ->
                 when (event.actionMasked) {
-                    android.view.MotionEvent.ACTION_DOWN,
-                    android.view.MotionEvent.ACTION_MOVE ->
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        outputLastY = event.y
                         view.parent?.requestDisallowInterceptTouchEvent(true)
+                    }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val deltaY = event.y - outputLastY
+                        val direction = if (deltaY > 0f) -1 else 1
+                        view.parent?.requestDisallowInterceptTouchEvent(
+                            view.canScrollVertically(direction)
+                        )
+                        outputLastY = event.y
+                    }
                     android.view.MotionEvent.ACTION_UP,
                     android.view.MotionEvent.ACTION_CANCEL ->
                         view.parent?.requestDisallowInterceptTouchEvent(false)
                 }
                 false
-            }
-        }"""
-output_new = """        val outputScroll = ScrollView(this).apply {
-            isFillViewport = false
-            isVerticalScrollBarEnabled = true
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-            addView(outputView)
-            var outputLastY = 0f
+            }"""
+listener_new = """            var outputLastY = 0f
             setOnTouchListener { view, event ->
                 when (event.actionMasked) {
                     android.view.MotionEvent.ACTION_DOWN -> {
@@ -90,11 +90,10 @@ output_new = """        val outputScroll = ScrollView(this).apply {
                         view.parent?.requestDisallowInterceptTouchEvent(false)
                 }
                 false
-            }
-        }"""
-if s.count(output_old) != 1:
-    raise SystemExit(f"outputScroll legacy block expected once, found {s.count(output_old)}")
-s = s.replace(output_old, output_new, 1)
+            }"""
+if s.count(listener_old) != 1:
+    raise SystemExit(f"previous output listener expected once, found {s.count(listener_old)}")
+s = s.replace(listener_old, listener_new, 1)
 
 path.write_text(s, encoding="utf-8")
 print("Initialized Chaquopy at Activity startup and fixed independent editor/output scrolling with page edge handoff")
