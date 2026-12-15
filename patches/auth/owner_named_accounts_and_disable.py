@@ -83,13 +83,13 @@ create_fn = r"""
                         requestJson("/functions/v1/owner-create-user", "POST", payload, accessToken)
                         runOnUiThread {
                             dialog.dismiss()
-                            Toast.makeText(this, t("تم إنشاء الحساب بنجاح", "Account created successfully"), Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@MainActivity, t("تم إنشاء الحساب بنجاح", "Account created successfully"), Toast.LENGTH_LONG).show()
                             showOwnerAccountDialog()
                         }
                     } catch (e: Exception) {
                         runOnUiThread {
                             button.isEnabled = true
-                            Toast.makeText(this, authError(e.message ?: "Create account failed"), Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@MainActivity, authError(e.message ?: "Create account failed"), Toast.LENGTH_LONG).show()
                         }
                     }
                 }
@@ -211,12 +211,12 @@ list_fn = r"""
                                                         .put("user_id", id).put("status", target), token)
                                                 runOnUiThread {
                                                     dialog.dismiss()
-                                                    Toast.makeText(this, t("تم تحديث حالة الحساب", "Account status updated"), Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(this@MainActivity, t("تم تحديث حالة الحساب", "Account status updated"), Toast.LENGTH_SHORT).show()
                                                     showOwnerAccountDialog()
                                                 }
                                             } catch (e: Exception) {
                                                 runOnUiThread {
-                                                    Toast.makeText(this, authError(e.message ?: "Status update failed"), Toast.LENGTH_LONG).show()
+                                                    Toast.makeText(this@MainActivity, authError(e.message ?: "Status update failed"), Toast.LENGTH_LONG).show()
                                                 }
                                             }
                                         }
@@ -269,12 +269,12 @@ role_fn = r"""
                             JSONObject().put("action", "update_role")
                                 .put("user_id", userId).put("role", newRole), token)
                         runOnUiThread {
-                            Toast.makeText(this, t("تم تحديث نوع الحساب", "Account type updated"), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@MainActivity, t("تم تحديث نوع الحساب", "Account type updated"), Toast.LENGTH_SHORT).show()
                             onUpdated()
                         }
                     } catch (e: Exception) {
                         runOnUiThread {
-                            Toast.makeText(this, authError(e.message ?: "Role update failed"), Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@MainActivity, authError(e.message ?: "Role update failed"), Toast.LENGTH_LONG).show()
                         }
                     }
                 }
