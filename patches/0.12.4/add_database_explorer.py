@@ -20,7 +20,7 @@ marker = "    private fun looksLikeWebProject(source: String): Boolean {"
 if src.count(marker) != 1:
     raise SystemExit("Could not uniquely locate database explorer insertion point")
 
-methods = r"""
+methods = r'''
     private fun sqlQuoteIdentifier(value: String): String =
         "\"" + value.replace("\"", "\"\"") + "\""
 
@@ -206,7 +206,7 @@ methods = r"""
         dialog.show()
     }
 
-"""
+'''
 src = src.replace(marker, methods + marker, 1)
 main.write_text(src, encoding="utf-8")
 print("Added sandbox database explorer with table metadata, row browsing and validated row insertion")
