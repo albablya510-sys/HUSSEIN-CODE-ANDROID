@@ -29,6 +29,7 @@ on:
       - 'patches/0.12.3/**'
       - 'patches/0.12.4/**'
       - 'patches/0.13.0/**'
+      - 'patches/0.14.0/**'
       - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
@@ -106,6 +107,7 @@ jobs:
           python patches/0.12.4/set_version.py
           python patches/0.13.0/add_professional_editor.py
           python patches/0.13.0/set_version.py
+          python patches/0.14.0/add_live_hussein_ai_chat.py
 
       - name: Package complete Android source
         run: |
