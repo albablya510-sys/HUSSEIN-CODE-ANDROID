@@ -12,6 +12,7 @@ on:
       - 'patches/0.10.6/**'
       - 'patches/0.10.7/**'
       - 'patches/0.10.8/**'
+      - 'patches/0.10.10/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
 permissions:
@@ -47,6 +48,7 @@ jobs:
           python patches/0.10.6/fix_output_touch_interception.py
           python patches/0.10.7/fix_python_writable_workspace.py
           python patches/0.10.8/add_python_file_manager.py
+          python patches/0.10.10/add_hussein_ai_workspace.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
