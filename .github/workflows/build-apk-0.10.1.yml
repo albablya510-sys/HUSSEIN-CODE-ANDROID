@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.14.6 AI Diff Approval and Release Checks
+name: Build HUSSEIN CODE 0.14.7 Natural Language Intent Routing
 
 on:
   workflow_dispatch:
@@ -95,6 +95,9 @@ jobs:
           python patches/0.14.6/set_version.py
           python -m compileall -q patches
           python patches/0.14.6/verify_release_readiness.py
+          python patches/0.14.7/route_natural_language_tasks.py
+          python patches/0.14.7/set_version.py
+          python patches/0.14.7/verify_intent_routing.py
 
       - name: Package complete Android source
         run: |
@@ -153,7 +156,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.14.6-AI-DIFF-APPROVAL-RELEASE-CHECKS
+          name: HUSSEIN-CODE-0.14.7-NATURAL-LANGUAGE-ROUTING
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -181,3 +184,5 @@ jobs:
 # 0.14.4: evidence-based AI security review and hidden-directory context filtering.
 # 0.14.5: single-file unified diff preview, explicit approval, backup and guarded apply.
 # 0.14.6: Python patch syntax check and generated Android release-readiness assertions.
+
+# 0.14.7: route natural-language creation requests to HUSSEIN AI instead of code interpreters.
