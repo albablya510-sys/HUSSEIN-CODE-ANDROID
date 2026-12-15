@@ -13,6 +13,7 @@ on:
       - 'patches/0.10.7/**'
       - 'patches/0.10.8/**'
       - 'patches/0.10.10/**'
+      - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
 permissions:
