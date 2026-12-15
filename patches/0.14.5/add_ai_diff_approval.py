@@ -51,11 +51,11 @@ addition = r'''
                     val rootPrefix = projectRoot.path + java.io.File.separator
                     if (!target.path.startsWith(rootPrefix) || !target.isFile) throw IllegalArgumentException("مسار الملف غير صالح أو غير موجود")
                     val original = target.readText(Charsets.UTF_8)
-                    val originalLines = original.split("\\n")
+                    val originalLines = original.split("\n")
                     val output = mutableListOf<String>()
                     var sourceIndex = 0
                     var changed = false
-                    val hunkRegex = Regex("^@@ -(\\\\d+)(?:,(\\\\d+))? \\+(\\\\d+)(?:,(\\\\d+))? @@.*$")
+                    val hunkRegex = Regex("^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@.*$")
                     var index = 0
                     while (index < lines.size) {
                         val line = lines[index]
@@ -80,7 +80,7 @@ addition = r'''
                                     sourceIndex++; changed = true
                                 }
                                 hunkLine.startsWith("+") -> { output.add(hunkLine.substring(1)); changed = true }
-                                hunkLine.startsWith("\\\\") -> {}
+                                hunkLine.startsWith("\\") -> {}
                                 else -> throw IllegalArgumentException("Unsupported diff line")
                             }
                             index++
@@ -88,10 +88,10 @@ addition = r'''
                     }
                     while (sourceIndex < originalLines.size) output.add(originalLines[sourceIndex++])
                     if (!changed) throw IllegalArgumentException("Diff contains no changes")
-                    val updated = output.joinToString("\\n")
+                    val updated = output.joinToString("\n")
                     val preview = android.widget.TextView(this@MainActivity).apply {
-                        text = "FILE: " + oldPath + "\\n\\n--- ORIGINAL ---\\n" + original.take(2500) +
-                            "\\n\\n+++ PROPOSED +++\\n" + updated.take(2500)
+                        text = "FILE: " + oldPath + "\n\n--- ORIGINAL ---\n" + original.take(2500) +
+                            "\n\n+++ PROPOSED +++\n" + updated.take(2500)
                         textSize = 12f
                         typeface = android.graphics.Typeface.MONOSPACE
                         setTextIsSelectable(true)
