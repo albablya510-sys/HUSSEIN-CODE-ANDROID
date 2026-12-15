@@ -181,3 +181,5 @@ jobs:
 # Rebuild after verified Python file autosave fix.
 
 # Rebuild after guarded Python file restore fix.
+
+# Rebuild after fixing relational SQL patch Python quoting.
