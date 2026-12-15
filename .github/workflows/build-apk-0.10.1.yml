@@ -34,10 +34,12 @@ jobs:
         run: |
           set -euo pipefail
           unzip -q HUSSEIN_CODE_0.9.3_AUTH_INTEGRATION_SOURCE.zip
+          if [[ -d rev6work && ! -d hcl92/rev6work ]]; then
+            mkdir -p hcl92
+            mv rev6work hcl92/rev6work
+          fi
           test -d hcl92/rev6work
-          echo '--- MainActivity engine anchor ---'
-          grep -n -m 3 'val engines\|previewView.loadDataWithBaseURL\|looksLikeWebProject(source)' hcl92/rev6work/app/src/main/java/com/husseincode/mobile/MainActivity.kt || true
-          echo '--- Applying 0.9.4 patch with full traceback ---'
+          test -f hcl92/rev6work/app/src/main/java/com/husseincode/mobile/MainActivity.kt
           python -u patches/0.9.4/apply_web_engine.py
           python patches/0.9.5/enhance_touch_preview.py
           python patches/0.9.6/fix_vm_numeric_conversion.py
