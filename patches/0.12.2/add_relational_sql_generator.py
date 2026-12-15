@@ -13,7 +13,7 @@ src = src.replace(review_anchor, '"docs/DATABASE_SCHEMA_DRAFT.md", "docs/RELATIO
 marker = "    private fun looksLikeWebProject(source: String): Boolean {"
 if src.count(marker) != 1:
     raise SystemExit("Could not uniquely locate SQL v2 insertion point")
-methods = r"""
+methods = r'''
     private fun splitSqlDefinitionsV2(input: String): List<String> {
         val result = mutableListOf<String>()
         val current = StringBuilder()
@@ -210,7 +210,7 @@ methods = r"""
         }
     }
 
-"""
+'''
 src = src.replace(marker, methods + marker, 1)
 main.write_text(src, encoding="utf-8")
 print("Added relational SQL draft generation with foreign keys, cardinality, indexes and dependency ordering")
