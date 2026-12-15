@@ -2,6 +2,9 @@ name: Build HUSSEIN CODE 0.14.6 AI Diff Approval and Release Checks
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - dev/0.14-ai-integration
 
 permissions:
   contents: read
