@@ -59,10 +59,7 @@ methods = r'''    private fun showLiveHusseinAiChat() {
         }
         fun addBubble(role: String, text: String) {
             val bubble = TextView(this).apply {
-                this.text = (if (role == "assistant") "HUSSEIN AI
-" else if (husseinAiEnglish) "You
-" else "أنت
-") + text
+                this.text = (if (role == "assistant") "HUSSEIN AI\\n" else if (husseinAiEnglish) "You\\n" else "أنت\\n") + text
                 textSize = 14f
                 setTextColor(0xFFFFFFFF.toInt())
                 setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -145,9 +142,27 @@ methods = r'''    private fun showLiveHusseinAiChat() {
             val requestMessages = org.json.JSONArray()
             val start = (history.length() - 20).coerceAtLeast(0)
             for (i in start until history.length()) requestMessages.put(history.getJSONObject(i))
+            val conversationId = prefs.getString("conversation_id", null) ?: java.util.UUID.randomUUID().toString().also {
+                prefs.edit().putString("conversation_id", it).apply()
+            }
+            val selectedName = getPreferences(MODE_PRIVATE).getString("selected_project", "") ?: ""
+            val selectedDir = if (selectedName.isNotBlank()) java.io.File(projectsRoot(), selectedName) else null
+            val projectFilesContext = StringBuilder()
+            if (selectedDir != null && selectedDir.isDirectory) {
+                projectFiles(selectedDir).take(12).forEach { file ->
+                    if (projectFilesContext.length < 6000) {
+                        val relative = selectedDir.toPath().relativize(file.toPath()).toString()
+                        val remaining = (6000 - projectFilesContext.length).coerceAtLeast(0)
+                        val content = try { file.readText(Charsets.UTF_8).take(remaining.coerceAtMost(1800)) } catch (_: Exception) { "" }
+                        projectFilesContext.append("\\n--- ").append(relative).append(" ---\\n").append(content)
+                    }
+                }
+            }
             val requestBody = JSONObject()
                 .put("messages", requestMessages)
-                .put("project_context", "")
+                .put("conversation_id", conversationId)
+                .put("project_title", selectedName)
+                .put("project_context", projectFilesContext.toString())
             val token = accessToken
             thread {
                 try {
@@ -168,8 +183,7 @@ methods = r'''    private fun showLiveHusseinAiChat() {
                     runOnUiThread {
                         transcript.removeView(waiting)
                         addBubble("assistant", "تعذر الاتصال بالمساعد: " + (e.message ?: "خطأ غير معروف") +
-                            "
-تأكد من تفعيل مفتاح مزود الذكاء الاصطناعي في إعدادات الخادم.")
+                            "\\nتأكد من تفعيل مفتاح مزود الذكاء الاصطناعي في إعدادات الخادم.")
                         send.isEnabled = true
                         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
                     }
