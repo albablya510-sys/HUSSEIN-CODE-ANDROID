@@ -8,15 +8,15 @@ if src.count(old_sig) != 1:
     raise SystemExit("Live AI chat method signature not found exactly once")
 src = src.replace(old_sig, new_sig, 1)
 
-old_dialog = """        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)"""
-new_dialog = """        if (!initialPrompt.isNullOrBlank()) {
+old_dialog = "        dialog.show()"
+new_dialog = """        dialog.show()
+        if (!initialPrompt.isNullOrBlank()) {
             input.setText(initialPrompt)
             input.setSelection(input.text.length)
             input.postDelayed({ if (dialog.isShowing && send.isEnabled) send.performClick() }, 250)
-        }
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)"""
+        }"""
 if src.count(old_dialog) != 1:
-    raise SystemExit("Live AI chat final window setup anchor not found exactly once")
+    raise SystemExit("Expected exactly one dialog.show() call in live chat")
 src = src.replace(old_dialog, new_dialog, 1)
 
 anchor = "    private fun executeSource() {"
