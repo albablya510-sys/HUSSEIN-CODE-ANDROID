@@ -6,11 +6,11 @@ s = p.read_text(encoding="utf-8")
 
 def replace_function(name: str, replacement: str):
     global s
-    pattern = rf"(?ms)^    private fun {re.escape(name)}\\(.*?(?=^    private fun |^    override fun |\\Z)"
+    pattern = rf"(?ms)^    private fun {re.escape(name)}\(.*?(?=^    private fun |^    override fun |\Z)"
     matches = list(re.finditer(pattern, s))
     if len(matches) != 1:
         raise SystemExit(f"{name}: expected exactly one function, found {len(matches)}")
-    s = s[:matches[0].start()] + replacement.rstrip() + "\\n\\n" + s[matches[0].end():]
+    s = s[:matches[0].start()] + replacement.rstrip() + "\n\n" + s[matches[0].end():]
 
 create_fn = r"""
     private fun showCreateAccountDialog() {
@@ -296,13 +296,13 @@ replace_function("showCreateAccountDialog", create_fn)
 replace_function("showOwnerAccountDialog", list_fn)
 replace_function("showChangeAccountRoleDialog", role_fn)
 # Replace role label helper if present, otherwise insert it before the account list.
-if re.search(r"(?m)^    private fun accountRoleLabel\\(", s):
+if re.search(r"(?m)^    private fun accountRoleLabel\(", s):
     replace_function("accountRoleLabel", role_label)
 else:
     marker = "    private fun showOwnerAccountDialog()"
     if s.count(marker) != 1:
         raise SystemExit("Could not insert account role labels")
-    s = s.replace(marker, role_label + "\\n" + marker, 1)
+    s = s.replace(marker, role_label + "\n" + marker, 1)
 
 p.write_text(s, encoding="utf-8")
 print("Added named account records, role/status display, owner disable/reactivate controls, and account creation fields")
