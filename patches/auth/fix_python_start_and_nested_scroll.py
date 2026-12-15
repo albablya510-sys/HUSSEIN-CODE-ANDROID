@@ -49,13 +49,8 @@ s = s.replace(editor_anchor, editor_new, 1)
 
 # The results ScrollView must own gestures while its content can move; at its
 # edges, let the page ScrollView take over.
-output_anchor = """        root.addView(outputScroll, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(145)
-        ))"""
-output_new = """        root.addView(outputScroll, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(145)
-        ))
-        outputScroll.isVerticalScrollBarEnabled = true
+output_anchor = """        val copyOutputButton = Button(this).apply {"""
+output_new = """        outputScroll.isVerticalScrollBarEnabled = true
         outputScroll.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         var outputLastY = 0f
         outputScroll.setOnTouchListener { view, event ->
@@ -67,9 +62,7 @@ output_new = """        root.addView(outputScroll, LinearLayout.LayoutParams(
                 android.view.MotionEvent.ACTION_MOVE -> {
                     val dy = event.y - outputLastY
                     val direction = if (dy > 0f) -1 else 1
-                    view.parent?.requestDisallowInterceptTouchEvent(
-                        view.canScrollVertically(direction)
-                    )
+                    view.parent?.requestDisallowInterceptTouchEvent(view.canScrollVertically(direction))
                     outputLastY = event.y
                 }
                 android.view.MotionEvent.ACTION_UP,
@@ -77,9 +70,11 @@ output_new = """        root.addView(outputScroll, LinearLayout.LayoutParams(
                     view.parent?.requestDisallowInterceptTouchEvent(false)
             }
             false
-        }"""
+        }
+
+        val copyOutputButton = Button(this).apply {"""
 if source.count(output_anchor) != 1:
-    raise SystemExit(f"output addView anchor expected once, found {source.count(output_anchor)}")
+    raise SystemExit(f"output insertion point expected once, found {source.count(output_anchor)}")
 source = source.replace(output_anchor, output_new, 1)
 
 path.write_text(s, encoding="utf-8")
