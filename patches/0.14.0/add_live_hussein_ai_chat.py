@@ -203,5 +203,48 @@ methods = r'''    private fun showLiveHusseinAiChat() {
 if src.count(marker) != 1:
     raise SystemExit("Could not locate project discovery insertion point")
 src = src.replace(marker, methods + marker, 1)
+
+# Extend only AI request timeout; ordinary CRUD keeps its existing timeout.
+old_timeout = """        connection.readTimeout = 20000"""
+new_timeout = """        connection.readTimeout = if (path == "/functions/v1/hussein-ai-chat") 65000 else 20000"""
+if src.count(old_timeout) != 1:
+    raise SystemExit("Could not locate request timeout setting")
+src = src.replace(old_timeout, new_timeout, 1)
+
+# Restore the owner-scoped cloud conversation on opening the chat.
+old_show = """        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)"""
+new_show = """        dialog.show()
+        val loadBody = JSONObject().put("action", "load").put("conversation_id",
+            prefs.getString("conversation_id", null) ?: java.util.UUID.randomUUID().toString().also {
+                prefs.edit().putString("conversation_id", it).apply()
+            })
+        val loadToken = accessToken
+        thread {
+            try {
+                val loaded = requestJson("/functions/v1/hussein-ai-chat", "POST", loadBody, loadToken)
+                val cloudMessages = loaded.optJSONObject("conversation")?.optJSONArray("messages")
+                if (cloudMessages != null) runOnUiThread {
+                    for (i in history.length() - 1 downTo 0) history.remove(i)
+                    for (i in 0 until cloudMessages.length()) {
+                        val item = cloudMessages.optJSONObject(i) ?: continue
+                        history.put(JSONObject(item.toString()))
+                    }
+                    prefs.edit().putString("messages", history.toString()).apply()
+                    transcript.removeAllViews()
+                    for (i in 0 until history.length()) {
+                        val item = history.optJSONObject(i) ?: continue
+                        addBubble(item.optString("role"), item.optString("content"))
+                    }
+                    scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                }
+            } catch (_: Exception) {
+                // Keep local conversation history if cloud restore is unavailable.
+            }
+        }
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)"""
+if src.count(old_show) != 1:
+    raise SystemExit("Could not locate chat dialog show anchor")
+src = src.replace(old_show, new_show, 1)
 main.write_text(src, encoding="utf-8")
 print("Added live authenticated HUSSEIN AI chat UI with per-account local conversation history")
