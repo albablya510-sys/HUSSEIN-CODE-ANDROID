@@ -118,7 +118,7 @@ once(
 '''                        val result = requestJson("/auth/v1/token?grant_type=password", "POST", payload, null)
                         acceptSession(result, expectedOwner = ownerLogin)
 ''',
-"persist sign-in session"))
+"persist sign-in session")
 
 once(
 '''    private fun signOut() {
