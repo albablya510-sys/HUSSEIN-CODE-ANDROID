@@ -97,7 +97,7 @@ methods = r'''
                 android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         }
         val scroll = android.widget.ScrollView(this).apply {
-            addView(editor, android.widget.ScrollView.LayoutParams(-1, -2))
+            addView(editor, android.view.ViewGroup.LayoutParams(-1, -2))
             setPadding(4, 4, 4, 4)
         }
         val dialog = AlertDialog.Builder(this)
