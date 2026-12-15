@@ -57,6 +57,7 @@ jobs:
           python patches/0.10.10/add_hussein_ai_workspace.py
           python patches/auth/fix_auth_screen_compile.py
           python patches/auth/fix_home_scroll_and_session_restore.py
+          python patches/auth/attach_scroll_to_home_screen.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
