@@ -92,9 +92,9 @@ append = r'''
 ## معلومات اكتشاف المشروع
 - نوع المشروع: $projectType
 - المنصة المستهدفة: $platform
-- المستخدمون المستهدفون: \${audience.ifBlank { "لم يحدد بعد" }}
+- المستخدمون المستهدفون: ${audience.ifBlank { "لم يحدد بعد" }}
 - تخزين البيانات: $storage
-- الوظائف ذات الأولوية: \${features.ifBlank { "تحدد بعد مراجعة المتطلبات" }}
+- الوظائف ذات الأولوية: ${features.ifBlank { "تحدد بعد مراجعة المتطلبات" }}
 
 ## قائمة تنفيذ أولية
 - [ ] اعتماد نطاق المشروع والمتطلبات.
@@ -111,9 +111,9 @@ append = r'''
 ## Project discovery
 - Project type: $projectType
 - Target platform: $platform
-- Target users: \${audience.ifBlank { "Not defined yet" }}
+- Target users: ${audience.ifBlank { "Not defined yet" }}
 - Data storage: $storage
-- Priority features: \${features.ifBlank { "To be defined during requirements review" }}
+- Priority features: ${features.ifBlank { "To be defined during requirements review" }}
 
 ## Initial delivery checklist
 - [ ] Approve project scope and requirements.
