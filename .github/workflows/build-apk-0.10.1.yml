@@ -33,7 +33,7 @@ jobs:
       - name: Extract Android project and apply all engine updates
         run: |
           set -euo pipefail
-          unzip -q HUSSEIN_CODE_0.9.3_WEB_PREVIEW_SOURCE.zip
+          unzip -q HUSSEIN_CODE_0.9.3_AUTH_INTEGRATION_SOURCE.zip
           test -d hcl92/rev6work
           python patches/0.9.4/apply_web_engine.py
           python patches/0.9.5/enhance_touch_preview.py
