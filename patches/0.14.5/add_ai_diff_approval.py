@@ -30,7 +30,7 @@ addition = r'''
                 val lastReply = (history.length() - 1 downTo 0).firstNotNullOfOrNull { i ->
                     history.optJSONObject(i)?.takeIf { it.optString("role") == "assistant" }?.optString("content")
                 } ?: ""
-                val fence = "~~~"
+                val fence = "`" + "`" + "`"
                 val diffText = Regex("(?s)" + fence + "diff\\s*(.*?)" + fence).find(lastReply)?.groupValues?.get(1)
                     ?: Regex("(?m)^--- a/.*[\\s\\S]*").find(lastReply)?.value
                 if (diffText.isNullOrBlank()) {
