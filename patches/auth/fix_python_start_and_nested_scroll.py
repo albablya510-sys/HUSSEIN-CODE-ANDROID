@@ -47,34 +47,36 @@ if s.count(editor_anchor) != 1:
     raise SystemExit(f"editor insertion point expected once, found {s.count(editor_anchor)}")
 s = s.replace(editor_anchor, editor_new, 1)
 
-# The results ScrollView must own gestures while its content can move; at its
-# edges, let the page ScrollView take over.
-output_anchor = """        val copyOutputButton = Button(this).apply {"""
-output_new = """        outputScroll.isVerticalScrollBarEnabled = true
-        outputScroll.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-        var outputLastY = 0f
-        outputScroll.setOnTouchListener { view, event ->
-            when (event.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    outputLastY = event.y
-                    view.parent?.requestDisallowInterceptTouchEvent(true)
+# Make the result panel a real nested scroll area.
+output_anchor = """        val outputScroll = ScrollView(this).apply {
+            addView(outputView)
+        }"""
+output_new = """        val outputScroll = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = true
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            addView(outputView)
+            var outputLastY = 0f
+            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        outputLastY = event.y
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                    }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val dy = event.y - outputLastY
+                        val direction = if (dy > 0f) -1 else 1
+                        view.parent?.requestDisallowInterceptTouchEvent(view.canScrollVertically(direction))
+                        outputLastY = event.y
+                    }
+                    android.view.MotionEvent.ACTION_UP,
+                    android.view.MotionEvent.ACTION_CANCEL ->
+                        view.parent?.requestDisallowInterceptTouchEvent(false)
                 }
-                android.view.MotionEvent.ACTION_MOVE -> {
-                    val dy = event.y - outputLastY
-                    val direction = if (dy > 0f) -1 else 1
-                    view.parent?.requestDisallowInterceptTouchEvent(view.canScrollVertically(direction))
-                    outputLastY = event.y
-                }
-                android.view.MotionEvent.ACTION_UP,
-                android.view.MotionEvent.ACTION_CANCEL ->
-                    view.parent?.requestDisallowInterceptTouchEvent(false)
+                false
             }
-            false
-        }
-
-        val copyOutputButton = Button(this).apply {"""
+        }"""
 if s.count(output_anchor) != 1:
-    raise SystemExit(f"output insertion point expected once, found {source.count(output_anchor)}")
+    raise SystemExit(f"output ScrollView block expected once, found {s.count(output_anchor)}")
 s = s.replace(output_anchor, output_new, 1)
 
 path.write_text(s, encoding="utf-8")
