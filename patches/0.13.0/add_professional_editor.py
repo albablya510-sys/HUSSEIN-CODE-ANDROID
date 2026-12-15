@@ -69,14 +69,17 @@ key_insert = """        sourceEditor.post { highlightCode(sourceEditor.text) }
                 sourceEditor.setSelection(start + 1 + baseIndent.length + extraIndent.length)
                 return@setOnKeyListener true
             }
-            val pair = when (keyCode) {
-                android.view.KeyEvent.KEYCODE_LEFT_PAREN -> "()"
-                android.view.KeyEvent.KEYCODE_LEFT_BRACKET -> "[]"
-                android.view.KeyEvent.KEYCODE_LEFT_BRACE -> "{}"
+            val typedChar = event.unicodeChar.toChar()
+            val closing = when (typedChar) {
+                '(' -> ')'
+                '[' -> ']'
+                '{' -> '}'
+                '"' -> '"'
+                '\\'' -> '\\''
                 else -> null
             }
-            if (pair != null) {
-                editable.replace(start, end, pair)
+            if (closing != null) {
+                editable.replace(start, end, "$typedChar$closing")
                 sourceEditor.setSelection(start + 1)
                 return@setOnKeyListener true
             }
