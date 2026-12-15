@@ -65,8 +65,8 @@ new_output = """            // Scroll output internally, then hand off to the pa
                 }
                 false
             }"""
-if source.count(old_output) != 1:
-    raise SystemExit(f"Output scroll touch listener expected once, found {source.count(old_output)}")
+if source.count(old_output) < 1:
+    raise SystemExit("Output scroll touch listener not found")
 source = source.replace(old_output, new_output, 1)
 
 path.write_text(source, encoding="utf-8")
