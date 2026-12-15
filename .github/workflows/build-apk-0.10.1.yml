@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.14.2 AI Project Workspace APK
+name: Build HUSSEIN CODE 0.14.3 Secure AI Project Workspace APK
 
 on:
   workflow_dispatch:
@@ -83,6 +83,8 @@ jobs:
           python patches/0.14.1/set_version.py
           python patches/0.14.2/fix_cloud_conversation_clear.py
           python patches/0.14.2/set_version.py
+          python patches/0.14.3/harden_ai_project_context.py
+          python patches/0.14.3/set_version.py
 
       - name: Package complete Android source
         run: |
@@ -141,7 +143,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.14.2-AI-PROJECT-WORKSPACE-APK
+          name: HUSSEIN-CODE-0.14.3-SECURE-AI-PROJECT-WORKSPACE-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
