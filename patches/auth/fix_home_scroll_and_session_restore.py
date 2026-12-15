@@ -119,68 +119,22 @@ once(
                         acceptSession(result, expectedOwner = ownerLogin)
 ''',
 "persist sign-in session")
-
 once(
-'''    private fun signOut() {
-        accessToken = null
-        signedInUid = null
-        primaryOwner = false
-        showLoginUi()
-    }
+'''            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN,
+                    android.view.MotionEvent.ACTION_MOVE ->
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                    android.view.MotionEvent.ACTION_UP,
+                    android.view.MotionEvent.ACTION_CANCEL ->
+                        view.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+                false
+            }
 ''',
-'''    private fun signOut() {
-        clearSavedSession()
-        showLoginUi()
-    }
+'''            setOnTouchListener { _, _ -> false }
 ''',
-"sign out clear")
-
-once(
-'''        root.addView(sourceEditor, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-''',
-'''        root.addView(sourceEditor, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(320)
-        ))
-''',
-"editor fixed height for scroll page")
-
-once(
-'''        val outputScroll = ScrollView(this).apply {
-            addView(outputView)
-        }
-        root.addView(outputScroll, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(145)
-        ))
-''',
-'''        root.addView(outputView, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(145)
-        ))
-''',
-"output inner scroll removal")
-
-once(
-'''        setContentView(root)
-    }
-
-    private fun executeSource() {
-''',
-'''        val pageScroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-        }
-        pageScroll.addView(root, ScrollView.LayoutParams(
-            ScrollView.LayoutParams.MATCH_PARENT,
-            ScrollView.LayoutParams.WRAP_CONTENT
-        ))
-        setContentView(pageScroll)
-    }
-
-    private fun executeSource() {
-''',
-"home screen outer scroll container")
+"allow home page scroll gestures over editor")
 
 p.write_text(s, encoding="utf-8")
 print("Added full-page scrolling and persisted Supabase refresh-token session restoration")
