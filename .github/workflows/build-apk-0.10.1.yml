@@ -60,6 +60,7 @@ jobs:
           python patches/auth/attach_scroll_to_home_screen.py
           python patches/auth/fix_editor_and_output_nested_scrolling.py
           python patches/auth/fix_python_start_and_nested_scroll.py
+          python patches/auth/add_owner_account_management_ui.py
 
       - name: Run engine regression tests
         working-directory: hcl92/rev6work
