@@ -139,9 +139,9 @@ methods = r'''    private fun showLiveHusseinAiChat() {
             }
             transcript.addView(waiting)
             scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-            val requestMessages = org.json.JSONArray()
-            val start = (history.length() - 20).coerceAtLeast(0)
-            for (i in start until history.length()) requestMessages.put(history.getJSONObject(i))
+            val requestMessages = org.json.JSONArray().put(
+                JSONObject().put("role", "user").put("content", prompt)
+            )
             val conversationId = prefs.getString("conversation_id", null) ?: java.util.UUID.randomUUID().toString().also {
                 prefs.edit().putString("conversation_id", it).apply()
             }
