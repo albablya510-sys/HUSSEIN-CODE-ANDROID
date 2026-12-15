@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.10.9 Python File Save APK
+name: Build HUSSEIN CODE 0.11.0 Project Workspaces APK
 
 on:
   workflow_dispatch:
@@ -13,6 +13,7 @@ on:
       - 'patches/0.10.7/**'
       - 'patches/0.10.8/**'
       - 'patches/0.10.10/**'
+      - 'patches/0.11.0/**'
       - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
@@ -62,6 +63,7 @@ jobs:
           python patches/auth/fix_python_start_and_nested_scroll.py
           python patches/auth/add_owner_account_management_ui.py
           python patches/auth/owner_named_accounts_and_disable.py
+          python patches/0.11.0/add_project_workspaces.py
 
       - name: Package complete Android source
         run: |
@@ -120,7 +122,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.10.9-PYTHON-FILE-SAVE-APK
+          name: HUSSEIN-CODE-0.11.0-PROJECT-WORKSPACES-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
