@@ -73,9 +73,9 @@ output_new = """        outputScroll.isVerticalScrollBarEnabled = true
         }
 
         val copyOutputButton = Button(this).apply {"""
-if source.count(output_anchor) != 1:
+if s.count(output_anchor) != 1:
     raise SystemExit(f"output insertion point expected once, found {source.count(output_anchor)}")
-source = source.replace(output_anchor, output_new, 1)
+s = s.replace(output_anchor, output_new, 1)
 
 path.write_text(s, encoding="utf-8")
 print("Initialized Chaquopy at Activity startup and fixed independent editor/output scrolling with page edge handoff")
