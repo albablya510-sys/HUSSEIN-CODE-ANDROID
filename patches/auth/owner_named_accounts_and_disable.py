@@ -109,9 +109,15 @@ list_fn = r"""
             gravity = Gravity.CENTER
             setPadding(dp(20), dp(24), dp(20), dp(24))
         }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            addView(loading, matchWrap())
+        }
+        val accountScroll = ScrollView(this).apply { addView(content) }
         val dialog = AlertDialog.Builder(this)
             .setTitle(t("الحسابات المسجلة", "Registered accounts"))
-            .setView(loading)
+            .setView(accountScroll)
             .setNegativeButton(t("إغلاق", "Close"), null)
             .setPositiveButton(t("إضافة حساب", "Add account"), null)
             .create()
@@ -130,10 +136,7 @@ list_fn = r"""
                 val users = result.optJSONArray("users") ?: org.json.JSONArray()
                 runOnUiThread {
                     if (isFinishing || isDestroyed || !dialog.isShowing) return@runOnUiThread
-                    val content = LinearLayout(this).apply {
-                        orientation = LinearLayout.VERTICAL
-                        setPadding(dp(12), dp(8), dp(12), dp(8))
-                    }
+                    content.removeAllViews()
                     if (users.length() == 0) {
                         content.addView(TextView(this).apply {
                             text = t("لا توجد حسابات إضافية حالياً", "No additional accounts")
@@ -230,7 +233,7 @@ list_fn = r"""
                             setBackgroundColor(0xFFE0E6ED.toInt())
                         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)))
                     }
-                    dialog.setView(ScrollView(this).apply { addView(content) })
+                    accountScroll.post { accountScroll.scrollTo(0, 0) }
                 }
             } catch (e: Exception) {
                 runOnUiThread {
