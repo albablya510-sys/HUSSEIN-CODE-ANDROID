@@ -1,4 +1,4 @@
-name: Build HUSSEIN CODE 0.12.1 Database Schema Manager APK
+name: Build HUSSEIN CODE 0.12.2 Relational SQL Generator APK
 
 on:
   workflow_dispatch:
@@ -25,6 +25,7 @@ on:
       - 'patches/0.11.9/**'
       - 'patches/0.12.0/**'
       - 'patches/0.12.1/**'
+      - 'patches/0.12.2/**'
       - 'patches/auth/**'
       - '.github/workflows/build-apk-0.10.1.yml'
 
@@ -94,6 +95,8 @@ jobs:
           python patches/0.12.0/set_version.py
           python patches/0.12.1/add_schema_manager.py
           python patches/0.12.1/set_version.py
+          python patches/0.12.2/add_relational_sql_generator.py
+          python patches/0.12.2/set_version.py
 
       - name: Package complete Android source
         run: |
@@ -152,7 +155,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-CODE-0.12.1-DATABASE-SCHEMA-MANAGER-APK
+          name: HUSSEIN-CODE-0.12.2-RELATIONAL-SQL-GENERATOR-APK
           path: hcl92/rev6work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
