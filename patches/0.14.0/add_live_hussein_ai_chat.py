@@ -142,7 +142,7 @@ methods = r'''    private fun showLiveHusseinAiChat() {
             }
             transcript.addView(waiting)
             scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-            val requestMessages = JSONArray()
+            val requestMessages = org.json.JSONArray()
             val start = (history.length() - 20).coerceAtLeast(0)
             for (i in start until history.length()) requestMessages.put(history.getJSONObject(i))
             val requestBody = JSONObject()
