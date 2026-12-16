@@ -15,9 +15,15 @@ new_dialog = """        dialog.show()
             input.setSelection(input.text.length)
             input.postDelayed({ if (dialog.isShowing && send.isEnabled) send.performClick() }, 250)
         }"""
-if src.count(old_dialog) != 1:
-    raise SystemExit("Expected exactly one dialog.show() call in live chat")
-src = src.replace(old_dialog, new_dialog, 1)
+method_start = src.index(new_sig)
+method_end = src.find("\\n    private fun ", method_start + len(new_sig))
+if method_end < 0:
+    method_end = len(src)
+method_body = src[method_start:method_end]
+if method_body.count(old_dialog) != 1:
+    raise SystemExit("Expected one dialog.show() call inside live chat method")
+method_body = method_body.replace(old_dialog, new_dialog, 1)
+src = src[:method_start] + method_body + src[method_end:]
 
 anchor = "    private fun executeSource() {"
 method = r'''    private fun isNaturalLanguageTaskRequest(source: String): Boolean {
