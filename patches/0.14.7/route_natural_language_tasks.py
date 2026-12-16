@@ -16,7 +16,7 @@ new_dialog = """        dialog.show()
             input.postDelayed({ if (dialog.isShowing && send.isEnabled) send.performClick() }, 250)
         }"""
 method_start = src.index(new_sig)
-method_end = src.find("\\n    private fun ", method_start + len(new_sig))
+method_end = src.find("\n    private fun ", method_start + len(new_sig))
 if method_end < 0:
     method_end = len(src)
 method_body = src[method_start:method_end]
